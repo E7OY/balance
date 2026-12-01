@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
+  ArrowLeft,
   ArrowLeftRight,
   ArrowRight,
   BarChart2,
@@ -14,7 +15,6 @@ import {
   Landmark,
   Menu,
   MoreHorizontal,
-  Palette,
   Plus,
   Search,
   Settings,
@@ -36,28 +36,126 @@ import { getFromLocalStorage } from "../utils/localStorage";
 import { triggerHaptic } from "../utils/haptics";
 
 const HOME_CARD_THEMES = [
-  { id: "revolut-standard", label: "Revolut Standard", bg: "linear-gradient(135deg, #2563EB 0%, #7C3AED 52%, #EC4899 100%)" },
-  { id: "metal-black", label: "Metal Black", bg: "linear-gradient(145deg, #2C2D32 0%, #16171A 52%, #09090B 100%)" },
-  { id: "metal-space-grey", label: "Space Grey", bg: "linear-gradient(145deg, #5C606B 0%, #3A3D45 50%, #23252A 100%)" },
-  { id: "metal-gold", label: "Metal Gold", bg: "linear-gradient(135deg, #C8A45D 0%, #9E7B38 48%, #735723 100%)" },
-  { id: "metal-rose-gold", label: "Rose Gold", bg: "linear-gradient(135deg, #C98B83 0%, #A46760 50%, #7A4843 100%)" },
-  { id: "metal-lavender", label: "Metal Lavender", bg: "linear-gradient(135deg, #8B7AD9 0%, #6353B5 52%, #44368A 100%)" },
-  { id: "ultra-platinum", label: "Ultra Platinum", bg: "linear-gradient(135deg, #9EA4B0 0%, #6C727F 48%, #464B56 100%)" },
-  { id: "chromatic", label: "Chromatic", bg: "linear-gradient(125deg, #3B82F6 0%, #8B5CF6 28%, #EC4899 56%, #F59E0B 82%, #10B981 100%)" },
-  { id: "disposable", label: "Desechable", bg: "linear-gradient(135deg, #FF2E93 0%, #E11D48 55%, #9F1239 100%)" },
-  { id: "cobalt", label: "Azul Cobalto", bg: "linear-gradient(145deg, #494FDF 0%, #2D32B8 55%, #1A1E7A 100%)" },
-  { id: "emerald", label: "Esmeralda", bg: "linear-gradient(145deg, #00A87E 0%, #007558 55%, #024B39 100%)" },
-  { id: "midnight-aurora", label: "Aurora", bg: "linear-gradient(135deg, #0F172A 0%, #1E3A8A 50%, #0EA5E9 100%)" },
-  { id: "sunset-amber", label: "Ámbar", bg: "linear-gradient(135deg, #F97316 0%, #C2410C 52%, #7C2D12 100%)" },
-  { id: "bronze", label: "Bronce", bg: "linear-gradient(145deg, #936D62 0%, #63473F 55%, #3E2C27 100%)" },
+  {
+    id: "metal-black",
+    label: "Metal · Black",
+    swatch: "#22242A",
+    tier: "Diseño Metal",
+    desc: "Forjada con acabado de acero oscuro cepillado para destacar con elegancia en cualquier cartera.",
+    bg: "linear-gradient(155deg, #2E3037 0%, #17181C 52%, #09090B 100%)",
+  },
+  {
+    id: "metal-gold",
+    label: "Metal · Gold",
+    swatch: "#D5B87A",
+    tier: "Diseño Metal",
+    desc: "Tono dorado champán satinado con reflejos cálidos y contraste metálico de alta precisión.",
+    bg: "linear-gradient(155deg, #DEC07D 0%, #AA863E 50%, #735723 100%)",
+  },
+  {
+    id: "metal-space-grey",
+    label: "Metal · Space Grey",
+    swatch: "#686D76",
+    tier: "Diseño Metal",
+    desc: "Gris espacial anodizado de corte minimalista, sobrio y perfectamente equilibrado.",
+    bg: "linear-gradient(155deg, #686D78 0%, #3E424B 52%, #22242A 100%)",
+  },
+  {
+    id: "metal-rose-gold",
+    label: "Metal · Rose",
+    swatch: "#E7BDB6",
+    tier: "Diseño Metal",
+    desc: "Acabado oro rosa suave con matices cobrizos cepillados y brillo sedoso.",
+    bg: "linear-gradient(155deg, #E2ABA3 0%, #B0726B 52%, #7A4843 100%)",
+  },
+  {
+    id: "metal-lavender",
+    label: "Metal · Lavender",
+    swatch: "#CCCFF0",
+    tier: "Diseño Metal",
+    desc: "Lavanda metálico contemporáneo con reflejos fríos y personalidad propia.",
+    bg: "linear-gradient(155deg, #9C8CE8 0%, #6857BA 52%, #423488 100%)",
+  },
+  {
+    id: "ultra-platinum",
+    label: "Ultra · Platinum",
+    swatch: "#CBD5E1",
+    tier: "Edición Ultra",
+    desc: "Platino luminoso con bisel espejo inspirado en la ingeniería aeroespacial.",
+    bg: "linear-gradient(155deg, #CBD5E1 0%, #8690A0 48%, #47505E 100%)",
+  },
+  {
+    id: "revolut-standard",
+    label: "Standard · Original",
+    swatch: "linear-gradient(135deg, #2563EB 0%, #EC4899 100%)",
+    tier: "Edición Clásica",
+    desc: "Degradado icónico azul y magenta vibrante para identificar tu cuenta al instante.",
+    bg: "linear-gradient(155deg, #2563EB 0%, #7C3AED 52%, #EC4899 100%)",
+  },
+  {
+    id: "cobalt",
+    label: "Plus · Cobalt",
+    swatch: "#3E45D8",
+    tier: "Edición Plus",
+    desc: "Azul cobalto profundo de alto contraste con acabado limpio y atemporal.",
+    bg: "linear-gradient(155deg, #4F56E8 0%, #2D32B8 55%, #191D78 100%)",
+  },
+  {
+    id: "emerald",
+    label: "Metal · Emerald",
+    swatch: "#0F8A6A",
+    tier: "Edición Especial",
+    desc: "Verde esmeralda mineral con destellos profundos pensado para tus metas y ahorros.",
+    bg: "linear-gradient(155deg, #10B981 0%, #047857 55%, #024534 100%)",
+  },
+  {
+    id: "midnight-aurora",
+    label: "Midnight · Aurora",
+    swatch: "#1D4ED8",
+    tier: "Edición Especial",
+    desc: "Fusión nocturna entre azul ártico y medianoche con efecto translúcido.",
+    bg: "linear-gradient(155deg, #0F172A 0%, #1E3A8A 50%, #0EA5E9 100%)",
+  },
+  {
+    id: "chromatic",
+    label: "Edición · Chromatic",
+    swatch: "linear-gradient(135deg, #3B82F6 0%, #EC4899 50%, #F59E0B 100%)",
+    tier: "Edición Limitada",
+    desc: "Prisma iridiscente multicolor que cambia de matiz según el ángulo de la luz.",
+    bg: "linear-gradient(140deg, #3B82F6 0%, #8B5CF6 28%, #EC4899 56%, #F59E0B 82%, #10B981 100%)",
+  },
+  {
+    id: "sunset-amber",
+    label: "Warm · Amber",
+    swatch: "#EA580C",
+    tier: "Edición Especial",
+    desc: "Ámbar intenso con carácter energético para separar gastos diarios o viajes.",
+    bg: "linear-gradient(155deg, #F97316 0%, #C2410C 52%, #7C2D12 100%)",
+  },
+  {
+    id: "bronze",
+    label: "Metal · Bronze",
+    swatch: "#855E54",
+    tier: "Diseño Metal",
+    desc: "Bronce tostado arquitectónico de textura mate y presencia discreta.",
+    bg: "linear-gradient(155deg, #9A7368 0%, #63473F 55%, #382722 100%)",
+  },
+  {
+    id: "disposable",
+    label: "Virtual · Crimson",
+    swatch: "#E11D48",
+    tier: "Edición Virtual",
+    desc: "Carmesí intenso pensado para compras online, suscripciones o gastos puntuales.",
+    bg: "linear-gradient(155deg, #FF2E93 0%, #E11D48 55%, #9F1239 100%)",
+  },
 ];
 
 const CARD_THEME_BGS = Object.fromEntries(HOME_CARD_THEMES.map((t) => [t.id, t.bg]));
 
 const HOME_CARD_NETWORKS = [
+  { id: "visa", label: "Visa" },
   { id: "mastercard", label: "Mastercard" },
   { id: "mastercard-color", label: "MC Color" },
-  { id: "visa", label: "Visa" },
   { id: "amex", label: "Amex" },
   { id: "none", label: "Sin logo" },
 ];
@@ -260,162 +358,219 @@ const ModernNetworkMark = ({ net = "mastercard", isLight = false }) => {
   );
 };
 
-const CardThemeStackSlider = ({
+const VerticalCardNetworkMark = ({ net = "visa" }) => {
+  if (net === "none") return null;
+  if (net === "visa") {
+    return (
+      <span className="nx-rev-vcard-visa">
+        VISA
+      </span>
+    );
+  }
+  if (net === "amex") {
+    return (
+      <span className="nx-rev-vcard-amex">
+        AMEX
+      </span>
+    );
+  }
+  const isColor = net === "mastercard-color";
+  return (
+    <span className="nx-rev-vcard-mc">
+      <i
+        style={{
+          background: isColor ? "#EB001B" : "rgba(255, 255, 255, 0.48)",
+        }}
+      />
+      <i
+        style={{
+          background: isColor ? "#F79E1B" : "rgba(255, 255, 255, 0.76)",
+          marginTop: "-8px",
+        }}
+      />
+    </span>
+  );
+};
+
+/* CARRUSEL HORIZONTAL DE TARJETAS VERTICALES ESTILO REVOLUT (LIGHT & DARK MODE) */
+const RevolutVerticalCardCarousel = ({
   themes,
   selectedThemeId,
   account,
-  balanceDisplay,
   isFrozen,
+  compact = false,
   onSelectTheme,
 }) => {
+  const trackRef = useRef(null);
+  const swatchesRef = useRef(null);
+  const scrollIdleTimerRef = useRef(null);
+  const programmaticScrollRef = useRef(false);
+
   const activeIdx = Math.max(
     0,
     themes.findIndex((t) => t.id === selectedThemeId),
   );
-  const [dragOffset, setDragOffset] = useState(0);
-  const [isDraggingCard, setIsDraggingCard] = useState(false);
-  const dragStartRef = useRef(null);
-
-  const goToIndex = (nextIdx) => {
-    const wrapped = (nextIdx + themes.length) % themes.length;
-    triggerHaptic("light");
-    onSelectTheme(themes[wrapped].id);
-  };
-
-  const handlePointerDown = (e) => {
-    if (e.target.closest("button")) return;
-    dragStartRef.current = { x: e.clientX, y: e.clientY };
-    setIsDraggingCard(true);
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-  };
-
-  const handlePointerMove = (e) => {
-    if (!isDraggingCard || !dragStartRef.current) return;
-    const dy = e.clientY - dragStartRef.current.y;
-    const dx = e.clientX - dragStartRef.current.x;
-    const dominant = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
-    setDragOffset(dominant * 0.65);
-  };
-
-  const handlePointerUp = () => {
-    if (!isDraggingCard) return;
-    setIsDraggingCard(false);
-    const threshold = 34;
-    if (dragOffset > threshold) goToIndex(activeIdx + 1);
-    else if (dragOffset < -threshold) goToIndex(activeIdx - 1);
-    setDragOffset(0);
-    dragStartRef.current = null;
-  };
-
   const currentTheme = themes[activeIdx] || themes[0];
-  const txCount = Array.isArray(account?.txs) ? account.txs.length : 0;
-  const network = account?.net || "mastercard";
-  const cardTitle = account?.name || "Tarjeta";
+  const holderName = ((account?.name || "TITULAR").trim() || "TITULAR").toUpperCase();
+  const network = account?.net || "visa";
+
+  const scrollToThemeIndex = (idx, behavior = "smooth") => {
+    const track = trackRef.current;
+    if (!track) return;
+    const slide = track.children[idx];
+    if (!slide) return;
+    const targetLeft = slide.offsetLeft - (track.clientWidth - slide.clientWidth) / 2;
+    programmaticScrollRef.current = true;
+    track.scrollTo({ left: targetLeft, behavior });
+    window.clearTimeout(scrollIdleTimerRef.current);
+    scrollIdleTimerRef.current = window.setTimeout(() => {
+      programmaticScrollRef.current = false;
+    }, behavior === "auto" ? 60 : 420);
+  };
+
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => {
+      scrollToThemeIndex(activeIdx, "auto");
+    });
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(scrollIdleTimerRef.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const strip = swatchesRef.current;
+    if (!strip) return;
+    const activeBtn = strip.children[activeIdx];
+    if (!activeBtn) return;
+    const left = activeBtn.offsetLeft - (strip.clientWidth - activeBtn.clientWidth) / 2;
+    strip.scrollTo({ left, behavior: "smooth" });
+  }, [activeIdx]);
+
+  const handleTrackScroll = () => {
+    if (programmaticScrollRef.current) return;
+    const track = trackRef.current;
+    if (!track) return;
+
+    window.clearTimeout(scrollIdleTimerRef.current);
+    scrollIdleTimerRef.current = window.setTimeout(() => {
+      const center = track.scrollLeft + track.clientWidth / 2;
+      let closestIdx = activeIdx;
+      let minDist = Infinity;
+
+      Array.from(track.children).forEach((child, idx) => {
+        const childCenter = child.offsetLeft + child.clientWidth / 2;
+        const dist = Math.abs(center - childCenter);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIdx = idx;
+        }
+      });
+
+      if (themes[closestIdx] && themes[closestIdx].id !== selectedThemeId) {
+        triggerHaptic("light");
+        onSelectTheme(themes[closestIdx].id);
+      }
+    }, 65);
+  };
+
+  const handleChooseIndex = (idx) => {
+    const chosen = themes[idx];
+    if (!chosen) return;
+    triggerHaptic("light");
+    onSelectTheme(chosen.id);
+    scrollToThemeIndex(idx, "smooth");
+  };
 
   return (
-    <div>
+    <div className={`nx-rev-showcase ${compact ? "is-compact" : ""}`}>
       <div
-        className="nx-card-slider-shell"
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        style={{ touchAction: "none" }}
+        ref={trackRef}
+        className="nx-rev-vtrack"
+        onScroll={handleTrackScroll}
       >
-        <div className="nx-card-stack-stage">
-          {themes.map((t, idx) => {
-            let offset = idx - activeIdx;
-            const half = Math.floor(themes.length / 2);
-            if (offset > half) offset -= themes.length;
-            if (offset < -half) offset += themes.length;
-
-            const absOffset = Math.abs(offset);
-            const isVisible = absOffset <= 2;
-            const liveShift = isDraggingCard ? dragOffset * 0.35 : 0;
-            const translateY = offset * 34 + liveShift;
-            const scale = absOffset === 0 ? 1 : absOffset === 1 ? 0.93 : 0.86;
-            const opacity = !isVisible ? 0 : absOffset === 0 ? 1 : absOffset === 1 ? 0.82 : 0.45;
-            const zIndex = 10 - absOffset * 2;
-
-            return (
-              <div
-                key={t.id}
-                role="button"
-                tabIndex={isVisible ? 0 : -1}
-                className="nx-stack-slide-card"
-                onClick={() => {
-                  if (Math.abs(dragOffset) > 6) return;
-                  if (offset === 0) goToIndex(activeIdx + 1);
-                  else {
-                    triggerHaptic("light");
-                    onSelectTheme(t.id);
-                  }
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    goToIndex(idx);
-                  }
-                }}
-                style={{
-                  background: t.bg,
-                  opacity,
-                  zIndex,
-                  pointerEvents: isVisible ? "auto" : "none",
-                  transition: isDraggingCard
-                    ? "none"
-                    : "transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease",
-                  transform: `translate3d(0, ${translateY}px, 0) scale(${scale})`,
-                }}
-                aria-label={`Color ${t.label} · ${cardTitle}`}
-              >
+        {themes.map((t, idx) => {
+          const isActive = idx === activeIdx;
+          return (
+            <div
+              key={t.id}
+              role="button"
+              tabIndex={0}
+              className={`nx-rev-vslide ${isActive ? "is-active" : ""}`}
+              onClick={() => handleChooseIndex(idx)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  handleChooseIndex(idx);
+                }
+              }}
+              aria-label={t.label}
+            >
+              <div className="nx-rev-vcard" style={{ background: t.bg }}>
+                <div className="nx-rev-vcard-sheen" aria-hidden="true" />
                 {isFrozen && <div className="nx-frost-overlay" />}
 
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", position: "relative", zIndex: 3 }}>
-                  <span style={{ fontSize: "14px", fontWeight: 600 }}>{cardTitle}</span>
-                  <span className="privacy-sensitive" style={{ fontSize: "18px", fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
-                    {balanceDisplay}
-                  </span>
+                {/* Nombre del titular en vertical (arriba izquierda) */}
+                <span className="nx-rev-vcard-holder">
+                  {holderName}
+                </span>
+
+                {/* Chip metálico vertical centrado arriba */}
+                <div className="nx-rev-vcard-chip" aria-hidden="true">
+                  <span className="nx-rev-vcard-chip-line h1" />
+                  <span className="nx-rev-vcard-chip-line h2" />
+                  <span className="nx-rev-vcard-chip-core" />
                 </div>
 
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", position: "relative", zIndex: 3 }}>
-                  <span style={{ fontSize: "12px", opacity: 0.85 }}>
-                    {isFrozen ? "Tarjeta congelada" : `${txCount} ${txCount === 1 ? "movimiento" : "movimientos"}`}
-                  </span>
+                {/* Marca vertical arriba derecha */}
+                <span className="nx-rev-vcard-brand">
+                  Wallet
+                </span>
 
-                  {network === "visa" ? (
-                    <span style={{ fontSize: "16px", fontWeight: 800, fontStyle: "italic" }}>VISA</span>
-                  ) : network === "amex" ? (
-                    <span style={{ fontSize: "10px", fontWeight: 800, letterSpacing: "0.06em" }}>AMEX</span>
-                  ) : network === "none" ? null : (
-                    <span style={{ display: "inline-flex", alignItems: "center" }}>
-                      <i style={{ width: "18px", height: "18px", borderRadius: "50%", background: "#EB001B", display: "inline-block" }} />
-                      <i style={{ width: "18px", height: "18px", borderRadius: "50%", background: "#F79E1B", marginLeft: "-7px", display: "inline-block" }} />
-                    </span>
-                  )}
+                {/* Red de pagos abajo izquierda */}
+                <div className="nx-rev-vcard-net">
+                  <VerticalCardNetworkMark net={network} />
                 </div>
               </div>
-            );
-          })}
-        </div>
+            </div>
+          );
+        })}
       </div>
 
-      <div className="nx-card-theme-caption">
-        <span style={{ fontSize: "12.5px", color: "#9CA3AF", fontWeight: 500 }}>Color de tarjeta</span>
-        <strong style={{ fontSize: "13.5px", fontWeight: 600 }}>
-          {currentTheme?.label} · {activeIdx + 1}/{themes.length}
-        </strong>
+      {/* Título y descripción centrados estilo Revolut */}
+      <div className="nx-rev-meta">
+        <strong className="nx-rev-meta-title">{currentTheme.label}</strong>
+        <p className="nx-rev-meta-desc">{currentTheme.desc}</p>
       </div>
 
-      <div className="nx-card-dots" aria-hidden="true">
-        {themes.map((t, idx) => (
-          <button
-            key={t.id}
-            type="button"
-            className={`nx-card-dot ${idx === activeIdx ? "active" : ""}`}
-            onClick={() => goToIndex(idx)}
-          />
-        ))}
+      {/* Selector circular de acabados con anillo exterior en el activo */}
+      <div ref={swatchesRef} className="nx-rev-swatches" role="radiogroup" aria-label="Acabados de tarjeta">
+        {themes.map((t, idx) => {
+          const active = idx === activeIdx;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              className={`nx-rev-swatch-ring ${active ? "active" : ""}`}
+              onClick={() => handleChooseIndex(idx)}
+              aria-label={t.label}
+              title={t.label}
+            >
+              <span
+                className="nx-rev-swatch-fill"
+                style={{ background: t.swatch }}
+              />
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="nx-rev-tier-note">
+        <Sparkles size={12} strokeWidth={2.3} />
+        <span>{currentTheme.tier}</span>
       </div>
     </div>
   );
@@ -1084,8 +1239,9 @@ const HOME_WALLET_CSS = `
 
   .nx-picker-tx-box { background: #FFFFFF; border-radius: 18px; margin-bottom: 14px; border: 1px solid #EAECEF; overflow: hidden; }
   .dark .nx-picker-tx-box { background: #1B1E27; border-color: rgba(255, 255, 255, 0.09); }
-  .nx-picker-select-btn { width: 100%; height: 50px; border-radius: 999px; border: 0; background: #111827; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-  .dark .nx-picker-select-btn { background: #FFFFFF; color: #111827; }
+  .nx-picker-select-btn { width: 100%; height: 52px; border-radius: 999px; border: 0; background: #111827; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.12s ease, opacity 0.15s ease; }
+  .nx-picker-select-btn:active { transform: scale(0.985); }
+  .dark .nx-picker-select-btn { background: #FFFFFF; color: #090A0D; }
 
   .nx-more-backdrop { position: fixed; inset: 0; z-index: 55; background: rgba(0, 0, 0, 0.18); }
   .nx-more-popover { position: absolute; right: 0; bottom: calc(100% + 10px); width: 224px; z-index: 20; border-radius: 18px; background: rgba(24, 26, 33, 0.96); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 16px 40px rgba(15, 23, 42, 0.28); overflow: hidden; }
@@ -1114,18 +1270,371 @@ const HOME_WALLET_CSS = `
   .nx-wh-slide-dot.active { width: 13px; background: #111827; }
   .dark .nx-wh-slide-dot.active { background: #FFFFFF; }
 
-  .nx-card-slider-shell { position: relative; width: 100%; height: 286px; margin: 6px 0 12px; display: flex; align-items: center; justify-content: center; user-select: none; }
-  .nx-card-stack-stage { position: relative; width: 100%; max-width: 310px; height: 182px; }
-  .nx-stack-slide-card { position: absolute; left: 0; right: 0; top: 0; height: 182px; border-radius: 20px; padding: 16px 18px; box-sizing: border-box; border: 1.5px solid rgba(255, 255, 255, 0.28); overflow: hidden; color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18); will-change: transform, opacity; }
-  .dark .nx-stack-slide-card { border-color: rgba(255, 255, 255, 0.18); box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45); }
-  .nx-card-theme-caption { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px 12px; margin-top: 26px; }
-  .nx-card-dots { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 16px; }
-  .nx-card-dot { width: 6px; height: 6px; border-radius: 999px; border: 0; padding: 0; background: #D1D5DB; cursor: pointer; transition: width 0.2s ease, background-color 0.2s ease; }
-  .dark .nx-card-dot { background: rgba(255, 255, 255, 0.22); }
-  .nx-card-dot.active { width: 18px; background: #111827; }
-  .dark .nx-card-dot.active { background: #FFFFFF; }
-  .nx-settings-box { background: #FFFFFF; border: 1px solid #EAECEF; border-radius: 18px; padding: 14px 16px; margin-bottom: 14px; }
-  .dark .nx-settings-box { background: #16171C; border-color: rgba(255, 255, 255, 0.09); }
+  /* =========================================================
+     DESLIZADOR DE TARJETAS VERTICALES ESTILO REVOLUT (LIGHT & DARK)
+     ========================================================= */
+  .nx-rev-color-sheet {
+    background: #FAFAFB !important;
+    color: #111827 !important;
+    max-height: 94dvh !important;
+    overflow-y: auto;
+  }
+  .dark .nx-rev-color-sheet {
+    background: #07080B !important;
+    color: #FFFFFF !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  }
+
+  .nx-rev-showcase {
+    width: 100%;
+    user-select: none;
+    margin-bottom: 16px;
+  }
+
+  .nx-rev-vtrack {
+    display: flex;
+    align-items: center;
+    gap: 54px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin: 0 -20px;
+    padding: 8px calc(50% - 103px) 18px;
+  }
+  .nx-rev-vtrack::-webkit-scrollbar {
+    display: none;
+  }
+  .nx-rev-showcase.is-compact .nx-rev-vtrack {
+    gap: 46px;
+    padding: 4px calc(50% - 92px) 14px;
+  }
+
+  .nx-rev-vslide {
+    flex: 0 0 206px;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    cursor: pointer;
+    outline: none;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    transform: scale(0.93);
+    opacity: 0.62;
+  }
+  .nx-rev-showcase.is-compact .nx-rev-vslide {
+    flex: 0 0 184px;
+  }
+  .nx-rev-vslide.is-active {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  .nx-rev-vcard {
+    position: relative;
+    width: 100%;
+    height: 322px;
+    border-radius: 18px;
+    border: 1.5px solid rgba(255, 255, 255, 0.42);
+    box-shadow:
+      0 20px 40px rgba(15, 23, 42, 0.18),
+      inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    overflow: hidden;
+    color: #FFFFFF;
+    box-sizing: border-box;
+  }
+  .nx-rev-showcase.is-compact .nx-rev-vcard {
+    height: 286px;
+  }
+  .dark .nx-rev-vcard {
+    border-color: rgba(255, 255, 255, 0.35);
+    box-shadow:
+      0 22px 46px rgba(0, 0, 0, 0.68),
+      inset 0 1px 1px rgba(255, 255, 255, 0.28);
+  }
+
+  .nx-rev-vcard-sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      128deg,
+      rgba(255, 255, 255, 0.2) 0%,
+      rgba(255, 255, 255, 0.03) 38%,
+      transparent 55%,
+      rgba(255, 255, 255, 0.08) 100%
+    );
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .nx-rev-vcard-holder {
+    position: absolute;
+    top: 22px;
+    left: 18px;
+    max-height: 190px;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.62);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    z-index: 3;
+  }
+
+  .nx-rev-vcard-chip {
+    position: absolute;
+    top: 34px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 33px;
+    height: 43px;
+    border-radius: 7px;
+    background: linear-gradient(145deg, #E5E7EB 0%, #CBD5E1 48%, #94A3B8 100%);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8), 0 2px 6px rgba(0, 0, 0, 0.22);
+    z-index: 3;
+    overflow: hidden;
+  }
+  .nx-rev-vcard-chip-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(51, 65, 85, 0.28);
+  }
+  .nx-rev-vcard-chip-line.h1 { top: 14px; }
+  .nx-rev-vcard-chip-line.h2 { bottom: 14px; }
+  .nx-rev-vcard-chip-core {
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: 10px;
+    right: 10px;
+    border: 1px solid rgba(51, 65, 85, 0.26);
+    border-radius: 4px;
+  }
+
+  .nx-rev-vcard-brand {
+    position: absolute;
+    top: 22px;
+    right: 17px;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: rgba(255, 255, 255, 0.9);
+    z-index: 3;
+  }
+
+  .nx-rev-vcard-net {
+    position: absolute;
+    bottom: 22px;
+    left: 16px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nx-rev-vcard-visa {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-size: 23px;
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: -0.04em;
+    color: rgba(255, 255, 255, 0.88);
+    line-height: 1;
+  }
+
+  .nx-rev-vcard-amex {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    padding: 6px 3px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .nx-rev-vcard-mc {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .nx-rev-vcard-mc i {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    display: block;
+  }
+
+  .nx-rev-meta {
+    text-align: center;
+    padding: 6px 12px 0;
+    margin-bottom: 18px;
+  }
+  .nx-rev-meta-title {
+    display: block;
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #111827;
+    margin-bottom: 6px;
+  }
+  .dark .nx-rev-meta-title {
+    color: #FFFFFF;
+  }
+  .nx-rev-meta-desc {
+    margin: 0 auto;
+    max-width: 292px;
+    font-size: 12.5px;
+    line-height: 1.42;
+    font-weight: 400;
+    color: #6B7280;
+    min-height: 36px;
+  }
+  .dark .nx-rev-meta-desc {
+    color: rgba(255, 255, 255, 0.58);
+  }
+
+  .nx-rev-swatches {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 4px 12px 6px;
+    margin: 0 -8px 12px;
+  }
+  .nx-rev-swatches::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nx-rev-swatch-ring {
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    padding: 3px;
+    border: 1.5px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease;
+  }
+  .nx-rev-swatch-ring:active {
+    transform: scale(0.92);
+  }
+  .nx-rev-swatch-ring.active {
+    border-color: #111827;
+    transform: scale(1.06);
+  }
+  .dark .nx-rev-swatch-ring.active {
+    border-color: rgba(255, 255, 255, 0.92);
+  }
+
+  .nx-rev-swatch-fill {
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    display: block;
+    box-shadow:
+      inset 0 1px 2px rgba(255, 255, 255, 0.25),
+      0 2px 6px rgba(15, 23, 42, 0.14);
+  }
+
+  .nx-rev-tier-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #6B7280;
+    margin-bottom: 4px;
+  }
+  .dark .nx-rev-tier-note {
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  /* PASARELAS Y BOTONES AUXILIARES EN MODALES (LIGHT Y DARK MODE) */
+  .nx-net-pill {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid #EAECEF;
+    background-color: #FFFFFF;
+    color: #111827;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  }
+  .nx-net-pill:active {
+    transform: scale(0.95);
+  }
+  .dark .nx-net-pill {
+    background-color: #1B1E27;
+    border-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .nx-net-pill.active {
+    background-color: #111827;
+    border-color: #111827;
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+  .dark .nx-net-pill.active {
+    background-color: #FFFFFF;
+    border-color: #FFFFFF;
+    color: #111827;
+  }
+
+  .nx-sheet-circle-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid #EAECEF;
+    background: #FFFFFF;
+    color: #111827;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+    transition: transform 0.12s ease, background-color 0.15s ease;
+  }
+  .nx-sheet-circle-btn:active {
+    transform: scale(0.92);
+  }
+  .dark .nx-sheet-circle-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+  }
+
+  .nx-settings-box {
+    background: #FFFFFF;
+    border: 1px solid #EAECEF;
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .dark .nx-settings-box {
+    background: #14161D;
+    border-color: rgba(255, 255, 255, 0.09);
+  }
 `;
 
 const HomeOverview = ({
@@ -1279,12 +1788,13 @@ const HomeOverview = ({
     walletPressOriginRef.current = null;
   };
 
+  // CREACIÓN DE CUENTA EN 2 PASOS (1: NOMBRE + PASARELA -> 2: DESLIZADOR VERTICAL REVOLUT)
   const [isNewAccountOpen, setIsNewAccountOpen] = useState(false);
+  const [isNewAccountColorOpen, setIsNewAccountColorOpen] = useState(false);
   const [addAccountTab, setAddAccountTab] = useState("create");
   const [newAccountName, setNewAccountName] = useState("");
-  const [newAccountDate, setNewAccountDate] = useState(() => getTodayStr());
-  const [selectedCardTheme, setSelectedCardTheme] = useState("revolut-standard");
-  const [selectedCardNetwork, setSelectedCardNetwork] = useState("mastercard");
+  const [selectedCardTheme, setSelectedCardTheme] = useState("metal-black");
+  const [selectedCardNetwork, setSelectedCardNetwork] = useState("visa");
   const [joinCode, setJoinCode] = useState("");
   const [joinName, setJoinName] = useState("");
   const [newAccountError, setNewAccountError] = useState("");
@@ -1380,13 +1890,54 @@ const HomeOverview = ({
     triggerHaptic("medium");
     setAddAccountTab("create");
     setNewAccountName("");
-    setNewAccountDate(getTodayStr());
-    setSelectedCardTheme("revolut-standard");
-    setSelectedCardNetwork("mastercard");
+    setSelectedCardTheme("metal-black");
+    setSelectedCardNetwork("visa");
     setJoinCode("");
     setJoinName("");
     setNewAccountError("");
+    setIsNewAccountColorOpen(false);
     setIsNewAccountOpen(true);
+  };
+
+  const handleAdvanceToCardColor = (e) => {
+    e.preventDefault();
+    setNewAccountError("");
+    const trimmed = newAccountName.trim();
+    if (!trimmed) {
+      setNewAccountError("Escribe un nombre para la cuenta.");
+      return;
+    }
+    const duplicate = profiles.some(
+      (p) => p.name.trim().toLowerCase() === trimmed.toLowerCase(),
+    );
+    if (duplicate) {
+      setNewAccountError("Ya existe una cuenta con ese nombre.");
+      return;
+    }
+    triggerHaptic("light");
+    setIsNewAccountOpen(false);
+    setIsNewAccountColorOpen(true);
+  };
+
+  const handleFinalizeCreateAccount = () => {
+    setNewAccountError("");
+    try {
+      const created = addProfile(newAccountName.trim());
+      if (created?.id) {
+        saveAccountMeta(created.id, {
+          themeId: selectedCardTheme,
+          networkId: selectedCardNetwork,
+          createdDate: getTodayStr(),
+        });
+      }
+      triggerHaptic("success");
+      setNewAccountName("");
+      setIsNewAccountColorOpen(false);
+    } catch (err) {
+      setNewAccountError(err.message);
+      setIsNewAccountColorOpen(false);
+      setIsNewAccountOpen(true);
+    }
   };
 
   const accountsWithCards = useMemo(() => {
@@ -1742,6 +2293,16 @@ const HomeOverview = ({
 
   const bootOffsetMs = didHaveSplash ? "440ms" : "0ms";
 
+  const selectedNetworkLabel = useMemo(
+    () => HOME_CARD_NETWORKS.find((n) => n.id === selectedCardNetwork)?.label || "Visa",
+    [selectedCardNetwork],
+  );
+
+  const selectedThemeMeta = useMemo(
+    () => HOME_CARD_THEMES.find((t) => t.id === selectedCardTheme) || HOME_CARD_THEMES[0],
+    [selectedCardTheme],
+  );
+
   return (
     <div
       ref={scrollContainerRef}
@@ -1872,7 +2433,7 @@ const HomeOverview = ({
 
               <div className="nx-modern-wallet-stack">
                 {modernStackCards.map((card, idx) => {
-                  const isLightCard = card.bg.includes("#E2E8F0");
+                  const isLightCard = card.bg.includes("#CBD5E1") || card.bg.includes("#E2E8F0");
                   const isCardFrozen = Boolean(frozenMap[card.id]);
                   const delayMs = (didHaveSplash ? 500 : 60) + idx * 130;
                   return (
@@ -2460,20 +3021,8 @@ const HomeOverview = ({
                 type="button"
                 onClick={() => { triggerHaptic("light"); setIsWalletSlimBarOpen(false); }}
                 aria-label="Cerrar selector de cartera"
-                style={{
-                  width: "28px",
-                  height: "28px",
-                  borderRadius: "999px",
-                  border: "1px solid #EAECEF",
-                  background: "transparent",
-                  color: "inherit",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  cursor: "pointer",
-                  flexShrink: 0,
-                  padding: 0,
-                }}
+                className="nx-sheet-circle-btn"
+                style={{ width: "28px", height: "28px" }}
               >
                 <X size={14} />
               </button>
@@ -2536,18 +3085,8 @@ const HomeOverview = ({
               <button
                 type="button"
                 onClick={() => setIsPickerOpen(false)}
-                style={{
-                  width: "32px",
-                  height: "32px",
-                  borderRadius: "999px",
-                  border: "1px solid #EAECEF",
-                  background: "#FFFFFF",
-                  color: "#111827",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  cursor: "pointer",
-                }}
+                className="nx-sheet-circle-btn"
+                style={{ width: "32px", height: "32px" }}
               >
                 <X size={16} />
               </button>
@@ -2707,34 +3246,36 @@ const HomeOverview = ({
         document.body,
       )}
 
-      {/* SUB-MODAL AJUSTES DE LA TARJETA */}
+      {/* SUB-MODAL AJUSTES DE LA TARJETA CON DESLIZADOR VERTICAL ESTILO REVOLUT */}
       {isPickerSettingsOpen && previewAccount && createPortal(
         <div className="sheet-layer" style={{ zIndex: 10040 }} onMouseDown={() => setIsPickerSettingsOpen(false)}>
-          <section className="bottom-sheet" onMouseDown={(e) => e.stopPropagation()}>
+          <section className="bottom-sheet nx-rev-color-sheet" onMouseDown={(e) => e.stopPropagation()}>
             <div className="sheet-handle" />
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "28px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
               <div>
                 <h2 style={{ fontSize: "20px", fontWeight: 700, margin: 0, letterSpacing: "-0.02em" }}>Ajustes de tarjeta</h2>
                 <span style={{ fontSize: "12.5px", color: "#9CA3AF" }}>
-                  Desliza arriba o abajo para cambiar el color de {previewAccount.name}
+                  Desliza a los lados para cambiar el acabado de {previewAccount.name}
                 </span>
               </div>
               <button
                 type="button"
-                className="sheet-close"
-                style={{ border: "1px solid #EAECEF" }}
+                className="nx-sheet-circle-btn"
                 onClick={() => setIsPickerSettingsOpen(false)}
               >
                 <X size={17} />
               </button>
             </div>
 
-            <CardThemeStackSlider
+            <RevolutVerticalCardCarousel
               themes={HOME_CARD_THEMES}
               selectedThemeId={previewAccount.themeId}
-              account={{ ...previewAccount, name: (editAccName || "").trim() || previewAccount.name }}
-              balanceDisplay={displayMoney(previewAccount.balance)}
+              account={{
+                ...previewAccount,
+                name: (editAccName || "").trim() || previewAccount.name,
+              }}
               isFrozen={Boolean(frozenMap[previewAccount.id])}
+              compact
               onSelectTheme={(themeId) => updateAccountTheme(previewAccount.id, themeId)}
             />
 
@@ -2753,7 +3294,9 @@ const HomeOverview = ({
                   Nombre de la tarjeta / cuenta
                   <input value={editAccName} onChange={(e) => setEditAccName(e.target.value)} required style={{ marginTop: "6px" }} />
                 </label>
-                <button type="submit" className="nx-btn-dark" style={{ width: "100%" }}>Guardar nombre</button>
+                <button type="submit" className="nx-picker-select-btn" style={{ height: "46px", fontSize: "14px" }}>
+                  Guardar nombre
+                </button>
               </form>
             </div>
 
@@ -2767,18 +3310,7 @@ const HomeOverview = ({
                       key={net.id}
                       type="button"
                       onClick={() => updateAccountNetwork(previewAccount.id, net.id)}
-                      style={{
-                        height: "34px",
-                        padding: "0 14px",
-                        borderRadius: "999px",
-                        border: active ? "1px solid #111827" : "1px solid #EAECEF",
-                        fontSize: "12.5px",
-                        fontWeight: active ? 600 : 500,
-                        cursor: "pointer",
-                        fontFamily: "inherit",
-                        backgroundColor: active ? "#111827" : "transparent",
-                        color: active ? "#FFFFFF" : "inherit",
-                      }}
+                      className={`nx-net-pill ${active ? "active" : ""}`}
                     >
                       {net.label}
                     </button>
@@ -2833,14 +3365,14 @@ const HomeOverview = ({
         document.body,
       )}
 
-      {/* MODAL NUEVA CUENTA */}
+      {/* PASO 1: MODAL NUEVA CUENTA (SOLO NOMBRE Y PASARELA) */}
       {isNewAccountOpen && createPortal(
         <div className="sheet-layer" style={{ zIndex: 10030 }} onMouseDown={() => setIsNewAccountOpen(false)}>
           <section className="bottom-sheet" onMouseDown={(e) => e.stopPropagation()}>
             <div className="sheet-handle" />
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
-              <h2 style={{ fontSize: "20px", fontWeight: 500, margin: 0 }}>Nueva cuenta</h2>
-              <button type="button" className="sheet-close" onClick={() => setIsNewAccountOpen(false)}>
+              <h2 style={{ fontSize: "20px", fontWeight: 600, margin: 0, letterSpacing: "-0.02em" }}>Nueva cuenta</h2>
+              <button type="button" className="nx-sheet-circle-btn" onClick={() => setIsNewAccountOpen(false)}>
                 <X size={17} />
               </button>
             </div>
@@ -2863,99 +3395,46 @@ const HomeOverview = ({
             </div>
 
             {addAccountTab === "create" ? (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setNewAccountError("");
-                  try {
-                    const created = addProfile(newAccountName);
-                    if (created?.id) {
-                      saveAccountMeta(created.id, {
-                        themeId: selectedCardTheme,
-                        networkId: selectedCardNetwork,
-                        createdDate: newAccountDate || getTodayStr(),
-                      });
-                    }
-                    triggerHaptic();
-                    setNewAccountName("");
-                    setIsNewAccountOpen(false);
-                  } catch (err) {
-                    setNewAccountError(err.message);
-                  }
-                }}
-              >
-                <label className="nx-label" style={{ display: "block", color: "var(--text-mute)", marginBottom: "14px" }}>
-                  Nombre de la cuenta
-                  <input required autoFocus value={newAccountName} onChange={(e) => setNewAccountName(e.target.value)} placeholder="Ej. Ahorro, Viajes, Trabajo..." />
-                </label>
-
+              <form onSubmit={handleAdvanceToCardColor}>
                 <label className="nx-label" style={{ display: "block", color: "var(--text-mute)", marginBottom: "16px" }}>
-                  Fecha de creación
-                  <input type="date" value={newAccountDate} onChange={(e) => setNewAccountDate(e.target.value)} required />
+                  Nombre de la cuenta
+                  <input
+                    required
+                    autoFocus
+                    value={newAccountName}
+                    onChange={(e) => setNewAccountName(e.target.value)}
+                    placeholder="Ej. Ahorro, Viajes, Trabajo..."
+                    style={{ marginTop: "6px" }}
+                  />
                 </label>
 
-                <span className="nx-label" style={{ display: "block", color: "var(--text-mute)", marginBottom: "8px" }}>
-                  Color de tarjeta
+                <span className="nx-label" style={{ display: "block", color: "var(--text-mute)", marginBottom: "10px" }}>
+                  Pasarela / Red de pagos
                 </span>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginBottom: "16px" }}>
-                  {HOME_CARD_THEMES.map((t) => {
-                    const isSelected = selectedCardTheme === t.id;
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "22px" }}>
+                  {HOME_CARD_NETWORKS.map((net) => {
+                    const active = selectedCardNetwork === net.id;
                     return (
                       <button
-                        key={t.id}
+                        key={net.id}
                         type="button"
-                        onClick={() => setSelectedCardTheme(t.id)}
-                        style={{
-                          width: "36px",
-                          height: "36px",
-                          borderRadius: "var(--rounded-full)",
-                          background: t.bg,
-                          border: isSelected ? "3px solid var(--primary)" : "2px solid transparent",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          color: "#FFFFFF",
-                          cursor: "pointer",
-                          padding: 0,
+                        onClick={() => {
+                          triggerHaptic("light");
+                          setSelectedCardNetwork(net.id);
                         }}
-                        aria-label={t.label}
+                        className={`nx-net-pill ${active ? "active" : ""}`}
                       >
-                        {isSelected && <Check size={15} strokeWidth={3} />}
+                        {net.label}
                       </button>
                     );
                   })}
                 </div>
 
-                <span className="nx-label" style={{ display: "block", color: "var(--text-mute)", marginBottom: "8px" }}>
-                  Pasarela / Red de pagos
-                </span>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "20px" }}>
-                  {HOME_CARD_NETWORKS.map((net) => (
-                    <button
-                      key={net.id}
-                      type="button"
-                      onClick={() => setSelectedCardNetwork(net.id)}
-                      style={{
-                        height: "34px",
-                        padding: "0 14px",
-                        borderRadius: "999px",
-                        border: 0,
-                        fontSize: "12.5px",
-                        fontWeight: 500,
-                        cursor: "pointer",
-                        backgroundColor: selectedCardNetwork === net.id ? "var(--primary)" : "var(--surface-soft)",
-                        color: selectedCardNetwork === net.id ? "#FFFFFF" : "var(--text-main)",
-                      }}
-                    >
-                      {net.label}
-                    </button>
-                  ))}
-                </div>
-
                 {newAccountError && <p style={{ color: "var(--danger-red)", fontSize: "12px", marginBottom: "10px" }}>{newAccountError}</p>}
 
-                <button type="submit" className="nx-btn-dark" style={{ width: "100%" }}>
-                  Crear cuenta <ArrowRight size={16} />
+                <button type="submit" className="nx-picker-select-btn">
+                  <span>Elegir diseño de tarjeta</span>
+                  <ArrowRight size={16} />
                 </button>
               </form>
             ) : (
@@ -2972,7 +3451,7 @@ const HomeOverview = ({
                         createdDate: getTodayStr(),
                       });
                     }
-                    triggerHaptic();
+                    triggerHaptic("success");
                     setJoinCode("");
                     setJoinName("");
                     setIsNewAccountOpen(false);
@@ -2983,18 +3462,84 @@ const HomeOverview = ({
               >
                 <label className="nx-label" style={{ display: "block", color: "var(--text-mute)", marginBottom: "14px" }}>
                   Código de invitación
-                  <input required value={joinCode} onChange={(e) => setJoinCode(e.target.value)} placeholder="uid___default" />
+                  <input required value={joinCode} onChange={(e) => setJoinCode(e.target.value)} placeholder="uid___default" style={{ marginTop: "6px" }} />
                 </label>
                 <label className="nx-label" style={{ display: "block", color: "var(--text-mute)", marginBottom: "18px" }}>
                   Nombre para esta cuenta
-                  <input required value={joinName} onChange={(e) => setJoinName(e.target.value)} placeholder="Ej. Gastos Casa" />
+                  <input required value={joinName} onChange={(e) => setJoinName(e.target.value)} placeholder="Ej. Gastos Casa" style={{ marginTop: "6px" }} />
                 </label>
                 {newAccountError && <p style={{ color: "var(--danger-red)", fontSize: "12px", marginBottom: "10px" }}>{newAccountError}</p>}
-                <button type="submit" className="nx-btn-dark" style={{ width: "100%" }}>
-                  Vincular cuenta <ArrowRight size={16} />
+                <button type="submit" className="nx-picker-select-btn">
+                  <span>Vincular cuenta</span>
+                  <ArrowRight size={16} />
                 </button>
               </form>
             )}
+          </section>
+        </div>,
+        document.body,
+      )}
+
+      {/* PASO 2: DESLIZADOR VERTICAL ESTILO REVOLUT (LIGHT & DARK MODE) */}
+      {isNewAccountColorOpen && createPortal(
+        <div
+          className="sheet-layer"
+          style={{ zIndex: 10035 }}
+          onMouseDown={() => setIsNewAccountColorOpen(false)}
+        >
+          <section
+            className="bottom-sheet nx-rev-color-sheet"
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            <div className="sheet-handle" />
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", marginBottom: "10px" }}>
+              <button
+                type="button"
+                className="nx-sheet-circle-btn"
+                onClick={() => {
+                  triggerHaptic("light");
+                  setIsNewAccountColorOpen(false);
+                  setIsNewAccountOpen(true);
+                }}
+                aria-label="Volver al nombre y pasarela"
+              >
+                <ArrowLeft size={16} />
+              </button>
+
+              <div style={{ flex: 1, minWidth: 0, textAlign: "center" }}>
+                <span style={{ fontSize: "13px", fontWeight: 600, opacity: 0.72 }}>
+                  {newAccountName.trim() || "Nueva tarjeta"} · {selectedNetworkLabel}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                className="nx-sheet-circle-btn"
+                onClick={() => setIsNewAccountColorOpen(false)}
+                aria-label="Cerrar"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <RevolutVerticalCardCarousel
+              themes={HOME_CARD_THEMES}
+              selectedThemeId={selectedCardTheme}
+              account={{
+                name: newAccountName.trim() || "CARDHOLDER NAME",
+                net: selectedCardNetwork,
+              }}
+              isFrozen={false}
+              onSelectTheme={(themeId) => setSelectedCardTheme(themeId)}
+            />
+
+            <button
+              type="button"
+              className="nx-picker-select-btn"
+              onClick={handleFinalizeCreateAccount}
+            >
+              <span>Elegir {selectedThemeMeta.label}</span>
+            </button>
           </section>
         </div>,
         document.body,
@@ -3007,7 +3552,7 @@ const HomeOverview = ({
             <div className="sheet-handle" />
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
               <h2 style={{ fontSize: "19px", fontWeight: 600, margin: 0 }}>Detalle del movimiento</h2>
-              <button type="button" className="sheet-close" onClick={() => setSelectedTx(null)}>
+              <button type="button" className="nx-sheet-circle-btn" onClick={() => setSelectedTx(null)}>
                 <X size={17} />
               </button>
             </div>
@@ -3073,7 +3618,7 @@ const HomeOverview = ({
                     </button>
                   )}
 
-                  <button type="button" className="nx-btn-dark" style={{ width: "100%" }} onClick={() => setSelectedTx(null)}>
+                  <button type="button" className="nx-picker-select-btn" onClick={() => setSelectedTx(null)}>
                     Cerrar
                   </button>
                 </>
