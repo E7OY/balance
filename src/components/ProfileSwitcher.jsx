@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowRight,
@@ -12,17 +12,12 @@ import {
   FileJson,
   FileSpreadsheet,
   FileText,
-  Home,
   KeyRound,
   Layers,
   LogOut,
-  Moon,
-  Palette,
   Plus,
   Share2,
-  Shield,
   Trash2,
-  TrendingUp,
   Upload,
   User,
   UserPlus,
@@ -34,6 +29,8 @@ import { getFromLocalStorage } from '../utils/localStorage';
 import { getPushNotificationsEnabled, setPushNotificationsEnabled } from '../utils/pushNotifications';
 import { triggerHaptic } from '../utils/haptics';
 import { getSavedHomeBackground, HOME_BACKGROUNDS } from '../utils/homeBackgrounds';
+
+const APPEARANCE_MODE_KEY = 'balance-appearance-mode';
 
 const formatEuro = (val, { minDecimals = 2, maxDecimals = 2 } = {}) => {
   const num = Number(val) || 0;
@@ -108,6 +105,68 @@ const CardNetworkMark = ({ net = 'mastercard', isLight = false, size = 'sm' }) =
         }}
       />
     </span>
+  );
+};
+
+/* MINIATURA DE MÓVIL PARA CADA MODO DE APARIENCIA */
+const MiniPhoneMockup = ({ variant = 'light' }) => (
+  <div className={`rev-app-surface is-${variant}`}>
+    <div className="rev-app-device">
+      <span className="rev-app-island" />
+      <span className="rev-app-pill" />
+      <span className="rev-app-line" />
+      <span className="rev-app-block" />
+    </div>
+  </div>
+);
+
+const AppearanceSelectorCard = ({ mode, onSelectMode }) => {
+  const options = [
+    { id: 'system', label: 'Sistema' },
+    { id: 'light', label: 'Claro' },
+    { id: 'dark', label: 'Oscuro' },
+  ];
+
+  return (
+    <div className="rev-appearance-card" role="radiogroup" aria-label="Apariencia">
+      <div className="rev-appearance-grid">
+        {options.map((opt) => {
+          const active = mode === opt.id;
+          return (
+            <button
+              key={opt.id}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              className={`rev-app-option ${active ? 'active' : ''}`}
+              onClick={() => onSelectMode(opt.id)}
+            >
+              <div className="rev-app-thumb">
+                {opt.id === 'system' ? (
+                  <div className="rev-app-split">
+                    <div className="rev-app-half is-left">
+                      <MiniPhoneMockup variant="light" />
+                    </div>
+                    <div className="rev-app-half is-right">
+                      <MiniPhoneMockup variant="dark" />
+                    </div>
+                  </div>
+                ) : (
+                  <MiniPhoneMockup variant={opt.id} />
+                )}
+
+                {active && (
+                  <span className="rev-app-check" aria-hidden="true">
+                    <Check size={12} strokeWidth={3.2} />
+                  </span>
+                )}
+              </div>
+              <span className="rev-app-caption">{opt.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 };
 
@@ -287,24 +346,6 @@ const SETTINGS_REVOLUT_CSS = `
     color: #9CA3AF;
     flex-shrink: 0;
   }
-  .rev-home-select {
-    width: auto !important;
-    margin: 0 !important;
-    height: 32px !important;
-    padding: 0 10px !important;
-    border-radius: 999px !important;
-    background-color: #FAFAFB !important;
-    border: 1px solid #EAECEF !important;
-    color: #111827 !important;
-    font-size: 12.5px !important;
-    font-weight: 500 !important;
-    cursor: pointer;
-  }
-  .dark .rev-home-select {
-    background-color: #242428 !important;
-    border-color: rgba(255, 255, 255, 0.1) !important;
-    color: #FFFFFF !important;
-  }
   .rev-switch {
     width: 46px;
     height: 26px;
@@ -334,6 +375,209 @@ const SETTINGS_REVOLUT_CSS = `
   }
   .rev-switch.on .rev-switch-thumb {
     transform: translateX(20px);
+  }
+
+  /* =========================================================
+     SELECTOR DE APARIENCIA (SISTEMA / CLARO / OSCURO)
+     ========================================================= */
+  .rev-appearance-card {
+    background-color: #FFFFFF;
+    border: 1px solid #EAECEF;
+    border-radius: 20px;
+    padding: 14px 14px 12px;
+    margin-bottom: 14px;
+  }
+  .dark .rev-appearance-card {
+    background-color: #16171C;
+    border-color: rgba(255, 255, 255, 0.09);
+  }
+
+  .rev-appearance-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .rev-app-option {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-family: inherit;
+    color: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .rev-app-option:active .rev-app-thumb {
+    transform: scale(0.96);
+  }
+
+  .rev-app-thumb {
+    position: relative;
+    width: 100%;
+    height: 82px;
+    border-radius: 18px;
+    padding: 2px;
+    box-sizing: border-box;
+    border: 2px solid transparent;
+    transition: border-color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
+  }
+  .rev-app-option.active .rev-app-thumb {
+    border-color: #5E4AE3;
+    box-shadow: 0 0 0 1px rgba(94, 74, 227, 0.18);
+  }
+
+  .rev-app-surface {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 10px 10px 0;
+  }
+  .rev-app-surface.is-light {
+    background: #EDEEF1;
+  }
+  .rev-app-surface.is-dark {
+    background: #2C2D33;
+  }
+
+  .rev-app-device {
+    width: 100%;
+    max-width: 68px;
+    height: 100%;
+    border-radius: 12px 12px 0 0;
+    padding: 6px 7px 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .rev-app-surface.is-light .rev-app-device {
+    background: #FFFFFF;
+    border: 1px solid rgba(17, 24, 39, 0.06);
+    border-bottom: 0;
+    box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .rev-app-surface.is-dark .rev-app-device {
+    background: #141519;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-bottom: 0;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.28);
+  }
+
+  .rev-app-island {
+    width: 18px;
+    height: 5px;
+    border-radius: 999px;
+    background: #0F1115;
+    margin-bottom: 7px;
+    flex-shrink: 0;
+  }
+  .rev-app-surface.is-dark .rev-app-island {
+    background: #050507;
+  }
+
+  .rev-app-pill {
+    width: 82%;
+    height: 9px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+    flex-shrink: 0;
+  }
+  .rev-app-surface.is-light .rev-app-pill {
+    background: #ECEEF2;
+  }
+  .rev-app-surface.is-dark .rev-app-pill {
+    background: #23252C;
+  }
+
+  .rev-app-line {
+    align-self: flex-start;
+    width: 48%;
+    height: 3.5px;
+    border-radius: 999px;
+    margin-left: 3px;
+    margin-bottom: 4px;
+    flex-shrink: 0;
+  }
+  .rev-app-surface.is-light .rev-app-line {
+    background: #E5E7EB;
+  }
+  .rev-app-surface.is-dark .rev-app-line {
+    background: #22242B;
+  }
+
+  .rev-app-block {
+    width: 92%;
+    flex: 1;
+    border-radius: 7px 7px 0 0;
+  }
+  .rev-app-surface.is-light .rev-app-block {
+    background: #F2F3F6;
+  }
+  .rev-app-surface.is-dark .rev-app-block {
+    background: #1D1F26;
+  }
+
+  /* Mitad clara / mitad oscura exacta para "Sistema" */
+  .rev-app-split {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .rev-app-half {
+    position: absolute;
+    inset: 0;
+  }
+  .rev-app-half.is-left {
+    clip-path: inset(0 50% 0 0);
+  }
+  .rev-app-half.is-right {
+    clip-path: inset(0 0 0 50%);
+  }
+
+  .rev-app-check {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: #5E4AE3;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(94, 74, 227, 0.45);
+    z-index: 4;
+  }
+
+  .rev-app-caption {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: #6B7280;
+    transition: color 0.15s ease, font-weight 0.15s ease;
+  }
+  .dark .rev-app-caption {
+    color: rgba(255, 255, 255, 0.72);
+  }
+  .rev-app-option.active .rev-app-caption {
+    color: #111827;
+    font-weight: 600;
+  }
+  .dark .rev-app-option.active .rev-app-caption {
+    color: #FFFFFF;
   }
 
   @keyframes revProfileCardDrop {
@@ -506,7 +750,6 @@ const SETTINGS_REVOLUT_CSS = `
     pointer-events: none;
     box-sizing: border-box;
   }
-  /* Misma mini-tarjeta que .rev-wallet-mini-card */
   .rev-hero-card {
     position: absolute;
     width: 176px;
@@ -549,7 +792,6 @@ const SETTINGS_REVOLUT_CSS = `
     letter-spacing: -0.01em;
   }
 
-  /* Nodo circular minimalista (1px #EAECEF, igual a .rev-close-circle) */
   .rev-hero-node {
     position: relative;
     z-index: 5;
@@ -587,7 +829,6 @@ const SETTINGS_REVOLUT_CSS = `
     border-color: #1B1E27;
   }
 
-  /* Láminas de extracto limpias para Exportar */
   .rev-hero-sheet-slip {
     position: absolute;
     width: 132px;
@@ -850,7 +1091,6 @@ const ExportStackHero = ({ primaryCard, txCount = 0 }) => {
 
   return (
     <div className="rev-sheet-hero" aria-hidden="true">
-      {/* Tarjeta origen a la izquierda */}
       <div
         className="rev-hero-card"
         style={{
@@ -874,7 +1114,6 @@ const ExportStackHero = ({ primaryCard, txCount = 0 }) => {
         </span>
       </div>
 
-      {/* Dos láminas limpias de extracto superpuestas a la derecha */}
       <div
         className="rev-hero-sheet-slip"
         style={{
@@ -944,7 +1183,6 @@ const ProfileSwitcher = ({
     activeProfile,
     activeProfileId,
     transactions,
-    investmentRecords = [],
     accountsVersion = 0,
     isAmountsHidden,
     setIsAmountsHidden,
@@ -962,13 +1200,55 @@ const ProfileSwitcher = ({
     deleteActiveProfile,
   } = useFinance();
 
+  const [appearanceMode, setAppearanceMode] = useState(() => {
+    try {
+      const saved = localStorage.getItem(APPEARANCE_MODE_KEY);
+      if (saved === 'system' || saved === 'light' || saved === 'dark') return saved;
+    } catch {}
+    return theme === 'dark' ? 'dark' : 'light';
+  });
+
+  useEffect(() => {
+    if (appearanceMode !== 'system' || typeof window === 'undefined' || !window.matchMedia) {
+      return undefined;
+    }
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const applySystemTheme = (matchesDark) => {
+      setTheme?.(matchesDark ? 'dark' : 'light');
+    };
+    applySystemTheme(mq.matches);
+
+    const onSystemChange = (e) => applySystemTheme(e.matches);
+    if (mq.addEventListener) {
+      mq.addEventListener('change', onSystemChange);
+      return () => mq.removeEventListener('change', onSystemChange);
+    }
+    mq.addListener(onSystemChange);
+    return () => mq.removeListener(onSystemChange);
+  }, [appearanceMode, setTheme]);
+
+  const handleSelectAppearanceMode = (nextMode) => {
+    triggerHaptic('light');
+    setAppearanceMode(nextMode);
+    try {
+      localStorage.setItem(APPEARANCE_MODE_KEY, nextMode);
+    } catch {}
+
+    if (nextMode === 'system') {
+      const prefersDark = typeof window !== 'undefined'
+        && window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+      setTheme?.(prefersDark ? 'dark' : 'light');
+    } else {
+      setTheme?.(nextMode);
+    }
+  };
+
   const [notifications, setNotifications] = useState(() => getPushNotificationsEnabled(activeProfile.id));
   const [profileEditOpen, setProfileEditOpen] = useState(false);
   const customName = profileName || activeProfile?.name || 'Mi perfil';
   const [draftProfileName, setDraftProfileName] = useState(customName);
 
-  const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
-  const [bgConfig, setBgConfig] = useState(() => getSavedHomeBackground());
+  const [bgConfig] = useState(() => getSavedHomeBackground());
 
   const [isSpacesSheetOpen, setIsSpacesSheetOpen] = useState(false);
   const [isSharePanelOpen, setIsSharePanelOpen] = useState(false);
@@ -1015,9 +1295,9 @@ const ProfileSwitcher = ({
     bronze: 'linear-gradient(135deg, #D6A89A 0%, #936D62 55%, #4A352F 100%)',
   };
 
-  const [txVersion, setTxVersion] = React.useState(0);
+  const [txVersion, setTxVersion] = useState(0);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const onTxUpdated = () => setTxVersion((v) => v + 1);
     window.addEventListener('finance:transactions-updated', onTxUpdated);
     return () => window.removeEventListener('finance:transactions-updated', onTxUpdated);
@@ -1112,6 +1392,7 @@ const ProfileSwitcher = ({
 
   const displayMoney = (val) => (isAmountsHidden ? '€••••' : formatEuro(val));
 
+  // eslint-disable-next-line no-unused-vars
   const currentBgName = bgConfig.customImage
     ? 'Foto propia'
     : (HOME_BACKGROUNDS.find((b) => b.id === bgConfig.id)?.shortName || 'Índigo');
@@ -1288,7 +1569,6 @@ const ProfileSwitcher = ({
       </div>
 
       <div className="rev-list-group">
-
         {pinEnabled && (
           <button type="button" className="rev-list-row" onClick={onChangePin}>
             <div className="rev-list-left">
@@ -1317,9 +1597,7 @@ const ProfileSwitcher = ({
             <span className="rev-switch-thumb" />
           </button>
         </div>
-      </div>
 
-      <div className="rev-list-group">
         <div className="rev-list-row" style={{ cursor: 'default' }}>
           <div className="rev-list-left">
             <span className="rev-list-icon"><Bell size={19} strokeWidth={2} /></span>
@@ -1340,26 +1618,13 @@ const ProfileSwitcher = ({
             <span className="rev-switch-thumb" />
           </button>
         </div>
-
-        <div className="rev-list-row" style={{ cursor: 'default' }}>
-          <div className="rev-list-left">
-            <span className="rev-list-icon"><Moon size={19} strokeWidth={2} /></span>
-            <span className="rev-list-label">Modo oscuro</span>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={theme === 'dark'}
-            className={`rev-switch ${theme === 'dark' ? 'on' : ''}`}
-            onClick={() => {
-              triggerHaptic();
-              setTheme(theme === 'dark' ? 'light' : 'dark');
-            }}
-          >
-            <span className="rev-switch-thumb" />
-          </button>
-        </div>
       </div>
+
+      {/* SELECTOR VISUAL DE APARIENCIA (SISTEMA / CLARO / OSCURO) */}
+      <AppearanceSelectorCard
+        mode={appearanceMode}
+        onSelectMode={handleSelectAppearanceMode}
+      />
 
       {syncUser && (
         <div className="rev-list-group">
@@ -1867,7 +2132,6 @@ const ProfileSwitcher = ({
         </div>,
         document.body,
       )}
-
     </section>
   );
 };
