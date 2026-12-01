@@ -21,6 +21,7 @@ import {
   Share2,
   Shuffle,
   Snowflake,
+  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
@@ -62,6 +63,7 @@ const HOME_CARD_NETWORKS = [
 ];
 
 const WALLET_LEATHER_STORAGE_KEY = "balance-leather-wallet-color";
+const WALLET_STYLE_STORAGE_KEY = "balance-home-wallet-style";
 const REVOLUT_INTRO_SESSION_KEY = "balance-revolut-home-intro-seen";
 
 const WALLET_LEATHER_THEMES = [
@@ -74,6 +76,8 @@ const WALLET_LEATHER_THEMES = [
     stitchColor: "rgba(214, 168, 124, 0.32)",
     eyeBg: "rgba(94, 60, 38, 0.56)",
     eyeBorder: "rgba(255, 226, 190, 0.26)",
+    modernBg: "linear-gradient(180deg, #2A1D15 0%, #18100B 100%)",
+    modernPocket: "linear-gradient(180deg, rgba(138, 94, 66, 0.46) 0%, rgba(74, 48, 32, 0.72) 55%, rgba(36, 22, 14, 0.9) 100%)",
   },
   {
     id: "onyx-black",
@@ -84,6 +88,8 @@ const WALLET_LEATHER_THEMES = [
     stitchColor: "rgba(255, 255, 255, 0.2)",
     eyeBg: "rgba(32, 34, 40, 0.62)",
     eyeBorder: "rgba(255, 255, 255, 0.2)",
+    modernBg: "linear-gradient(180deg, #1E1F24 0%, #141519 100%)",
+    modernPocket: "linear-gradient(180deg, rgba(120, 125, 138, 0.46) 0%, rgba(56, 59, 68, 0.68) 55%, rgba(28, 30, 36, 0.88) 100%)",
   },
   {
     id: "midnight-navy",
@@ -94,6 +100,8 @@ const WALLET_LEATHER_THEMES = [
     stitchColor: "rgba(147, 197, 253, 0.28)",
     eyeBg: "rgba(26, 49, 82, 0.58)",
     eyeBorder: "rgba(191, 219, 254, 0.26)",
+    modernBg: "linear-gradient(180deg, #15253B 0%, #0C1524 100%)",
+    modernPocket: "linear-gradient(180deg, rgba(72, 114, 168, 0.46) 0%, rgba(32, 58, 94, 0.72) 55%, rgba(16, 30, 52, 0.9) 100%)",
   },
   {
     id: "forest-green",
@@ -104,6 +112,8 @@ const WALLET_LEATHER_THEMES = [
     stitchColor: "rgba(167, 243, 208, 0.26)",
     eyeBg: "rgba(25, 62, 46, 0.58)",
     eyeBorder: "rgba(167, 243, 208, 0.24)",
+    modernBg: "linear-gradient(180deg, #142E23 0%, #0B1B14 100%)",
+    modernPocket: "linear-gradient(180deg, rgba(68, 134, 106, 0.45) 0%, rgba(30, 72, 54, 0.72) 55%, rgba(14, 38, 28, 0.9) 100%)",
   },
   {
     id: "burgundy-wine",
@@ -114,6 +124,8 @@ const WALLET_LEATHER_THEMES = [
     stitchColor: "rgba(253, 164, 175, 0.28)",
     eyeBg: "rgba(88, 25, 42, 0.58)",
     eyeBorder: "rgba(254, 205, 211, 0.25)",
+    modernBg: "linear-gradient(180deg, #34131D 0%, #1E0A10 100%)",
+    modernPocket: "linear-gradient(180deg, rgba(154, 68, 92, 0.45) 0%, rgba(84, 30, 46, 0.72) 55%, rgba(44, 14, 23, 0.9) 100%)",
   },
   {
     id: "cognac-tan",
@@ -124,6 +136,8 @@ const WALLET_LEATHER_THEMES = [
     stitchColor: "rgba(254, 215, 170, 0.38)",
     eyeBg: "rgba(124, 71, 34, 0.52)",
     eyeBorder: "rgba(255, 237, 213, 0.3)",
+    modernBg: "linear-gradient(180deg, #3B2414 0%, #23140A 100%)",
+    modernPocket: "linear-gradient(180deg, rgba(186, 124, 76, 0.46) 0%, rgba(114, 68, 34, 0.72) 55%, rgba(56, 32, 15, 0.9) 100%)",
   },
   {
     id: "graphite-slate",
@@ -134,6 +148,8 @@ const WALLET_LEATHER_THEMES = [
     stitchColor: "rgba(229, 231, 235, 0.26)",
     eyeBg: "rgba(55, 65, 81, 0.58)",
     eyeBorder: "rgba(255, 255, 255, 0.24)",
+    modernBg: "linear-gradient(180deg, #272B33 0%, #171A20 100%)",
+    modernPocket: "linear-gradient(180deg, rgba(148, 156, 170, 0.44) 0%, rgba(76, 82, 94, 0.7) 55%, rgba(38, 42, 49, 0.88) 100%)",
   },
   {
     id: "plum-violet",
@@ -144,6 +160,8 @@ const WALLET_LEATHER_THEMES = [
     stitchColor: "rgba(216, 180, 254, 0.28)",
     eyeBg: "rgba(62, 32, 82, 0.58)",
     eyeBorder: "rgba(233, 213, 255, 0.25)",
+    modernBg: "linear-gradient(180deg, #271636 0%, #160B20 100%)",
+    modernPocket: "linear-gradient(180deg, rgba(126, 82, 162, 0.45) 0%, rgba(64, 36, 88, 0.72) 55%, rgba(33, 17, 46, 0.9) 100%)",
   },
 ];
 
@@ -169,12 +187,77 @@ const formatTxDateMeta = (dateStr) => {
   const yestDate = new Date();
   yestDate.setDate(yestDate.getDate() - 1);
   const yesterday = `${yestDate.getFullYear()}-${String(yestDate.getMonth() + 1).padStart(2, "0")}-${String(yestDate.getDate()).padStart(2, "0")}`;
-
   if (dateStr === today) return "Hoy";
   if (dateStr === yesterday) return "Ayer";
   const parts = dateStr.split("-");
   if (parts.length === 3) return `${parts[2]}/${parts[1]}`;
   return dateStr;
+};
+
+const ModernNetworkMark = ({ net = "mastercard", isLight = false }) => {
+  if (net === "none") return <span />;
+  if (net === "visa") {
+    return (
+      <span
+        style={{
+          fontSize: "15px",
+          fontWeight: 800,
+          fontStyle: "italic",
+          letterSpacing: "-0.04em",
+          color: isLight ? "#1E3A8A" : "#FFFFFF",
+          position: "relative",
+          zIndex: 3,
+        }}
+      >
+        VISA
+      </span>
+    );
+  }
+  if (net === "amex") {
+    return (
+      <span
+        style={{
+          fontSize: "10px",
+          fontWeight: 800,
+          letterSpacing: "0.06em",
+          padding: "2px 5px",
+          borderRadius: "4px",
+          border: "1px solid rgba(255, 255, 255, 0.6)",
+          color: isLight ? "#0F172A" : "#FFFFFF",
+          position: "relative",
+          zIndex: 3,
+        }}
+      >
+        AMEX
+      </span>
+    );
+  }
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", flexShrink: 0, position: "relative", zIndex: 3 }}>
+      <i
+        style={{
+          width: "18px",
+          height: "18px",
+          borderRadius: "50%",
+          background: net === "mastercard-color" ? "#EB001B" : "#3A3B40",
+          border: "1px solid rgba(255,255,255,0.35)",
+          display: "inline-block",
+        }}
+      />
+      <i
+        style={{
+          width: "18px",
+          height: "18px",
+          borderRadius: "50%",
+          background: net === "mastercard-color" ? "#F79E1B" : "#B4B6BE",
+          border: "1px solid rgba(255,255,255,0.35)",
+          marginLeft: "-7px",
+          opacity: 0.9,
+          display: "inline-block",
+        }}
+      />
+    </span>
+  );
 };
 
 const CardThemeStackSlider = ({
@@ -189,7 +272,6 @@ const CardThemeStackSlider = ({
     0,
     themes.findIndex((t) => t.id === selectedThemeId),
   );
-
   const [dragOffset, setDragOffset] = useState(0);
   const [isDraggingCard, setIsDraggingCard] = useState(false);
   const dragStartRef = useRef(null);
@@ -219,12 +301,8 @@ const CardThemeStackSlider = ({
     if (!isDraggingCard) return;
     setIsDraggingCard(false);
     const threshold = 34;
-
-    if (dragOffset > threshold) {
-      goToIndex(activeIdx + 1);
-    } else if (dragOffset < -threshold) {
-      goToIndex(activeIdx - 1);
-    }
+    if (dragOffset > threshold) goToIndex(activeIdx + 1);
+    else if (dragOffset < -threshold) goToIndex(activeIdx - 1);
     setDragOffset(0);
     dragStartRef.current = null;
   };
@@ -253,7 +331,6 @@ const CardThemeStackSlider = ({
 
             const absOffset = Math.abs(offset);
             const isVisible = absOffset <= 2;
-
             const liveShift = isDraggingCard ? dragOffset * 0.35 : 0;
             const translateY = offset * 34 + liveShift;
             const scale = absOffset === 0 ? 1 : absOffset === 1 ? 0.93 : 0.86;
@@ -268,9 +345,8 @@ const CardThemeStackSlider = ({
                 className="nx-stack-slide-card"
                 onClick={() => {
                   if (Math.abs(dragOffset) > 6) return;
-                  if (offset === 0) {
-                    goToIndex(activeIdx + 1);
-                  } else {
+                  if (offset === 0) goToIndex(activeIdx + 1);
+                  else {
                     triggerHaptic("light");
                     onSelectTheme(t.id);
                   }
@@ -304,9 +380,7 @@ const CardThemeStackSlider = ({
 
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", position: "relative", zIndex: 3 }}>
                   <span style={{ fontSize: "12px", opacity: 0.85 }}>
-                    {isFrozen
-                      ? "Tarjeta congelada"
-                      : `${txCount} ${txCount === 1 ? "movimiento" : "movimientos"}`}
+                    {isFrozen ? "Tarjeta congelada" : `${txCount} ${txCount === 1 ? "movimiento" : "movimientos"}`}
                   </span>
 
                   {network === "visa" ? (
@@ -327,9 +401,7 @@ const CardThemeStackSlider = ({
       </div>
 
       <div className="nx-card-theme-caption">
-        <span style={{ fontSize: "12.5px", color: "#9CA3AF", fontWeight: 500 }}>
-          Color de tarjeta
-        </span>
+        <span style={{ fontSize: "12.5px", color: "#9CA3AF", fontWeight: 500 }}>Color de tarjeta</span>
         <strong style={{ fontSize: "13.5px", fontWeight: 600 }}>
           {currentTheme?.label} · {activeIdx + 1}/{themes.length}
         </strong>
@@ -358,142 +430,69 @@ const WalletTxRow = ({ transaction, isAmountsHidden, onClick }) => {
   const categoryLabel = transaction.category || (isIncome ? "Ingreso" : "Gasto");
   const dateLabel = formatTxDateMeta(transaction.date);
   const timeLabel = transaction.time ? `${transaction.time} · ` : "";
-
   const amt = Math.abs(Number(transaction.amount) || 0);
-  const formattedAmt = isAmountsHidden
-    ? "€••••"
-    : formatEuro(amt, { minDecimals: 2, maxDecimals: 2 });
-
+  const formattedAmt = isAmountsHidden ? "€••••" : formatEuro(amt, { minDecimals: 2, maxDecimals: 2 });
   const sign = isExpense ? "- " : isIncome ? "+ " : "";
 
   return (
     <div className="nx-wtx-row" onClick={onClick} role="button" tabIndex={0}>
-      <div
-        className="nx-wtx-avatar"
-        style={{ backgroundColor: visuals?.bg || "#ECEEF2", color: "#FFFFFF" }}
-      >
+      <div className="nx-wtx-avatar" style={{ backgroundColor: visuals?.bg || "#ECEEF2", color: "#FFFFFF" }}>
         {React.isValidElement(IconComp)
           ? React.cloneElement(IconComp, { size: 18, strokeWidth: 2.1 })
           : typeof IconComp === "function"
             ? <IconComp size={18} strokeWidth={2.1} />
             : title.charAt(0).toUpperCase()}
       </div>
-
       <div className="nx-wtx-main">
         <span className="nx-wtx-title">{title}</span>
-        <span className="nx-wtx-sub">
-          {timeLabel}
-          {dateLabel}
-        </span>
+        <span className="nx-wtx-sub">{timeLabel}{dateLabel}</span>
       </div>
-
       <div className="nx-wtx-right">
-        <span
-          className={`nx-wtx-amount privacy-sensitive ${isExpense ? "expense" : "income"}`}
-        >
+        <span className={`nx-wtx-amount privacy-sensitive ${isExpense ? "expense" : "income"}`}>
           {isAmountsHidden ? "€••••" : `${sign}${formattedAmt}`}
         </span>
         <span className="nx-wtx-cat">{categoryLabel}</span>
       </div>
-
       <ChevronRight size={15} className="nx-wtx-chevron" />
     </div>
   );
 };
 
 const HOME_WALLET_CSS = `
-  .stage:not(.dark),
-  .stage:not(.dark) .phone,
-  .stage:not(.dark) .screen-content {
+  .stage:not(.dark), .stage:not(.dark) .phone, .stage:not(.dark) .screen-content {
     background-color: #FAFAFB;
     color: #111827;
   }
-  .dark .stage,
-  .dark .phone,
-  .dark .screen-content {
+  .dark .stage, .dark .phone, .dark .screen-content {
     background-color: var(--canvas-dark);
     color: #FFFFFF;
   }
 
-  /* =========================================================
-     ANIMACIÓN DE ENTRADA ESTILO REVOLUT AL ABRIR LA APP
-     ========================================================= */
   @keyframes nxRevLogoIn {
-    0% {
-      opacity: 0;
-      transform: scale(0.76) translateY(8px);
-      filter: blur(6px);
-    }
-    55% {
-      opacity: 1;
-      transform: scale(1.04) translateY(0);
-      filter: blur(0px);
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-      filter: blur(0px);
-    }
+    0% { opacity: 0; transform: scale(0.76) translateY(8px); filter: blur(6px); }
+    55% { opacity: 1; transform: scale(1.04) translateY(0); filter: blur(0px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px); }
   }
-
   @keyframes nxRevRingExpand {
-    0% {
-      transform: scale(0.75);
-      opacity: 0.55;
-    }
-    100% {
-      transform: scale(1.85);
-      opacity: 0;
-    }
+    0% { transform: scale(0.75); opacity: 0.55; }
+    100% { transform: scale(1.85); opacity: 0; }
   }
-
   @keyframes nxRevCurtainOut {
-    0% {
-      opacity: 1;
-      transform: scale(1);
-    }
-    100% {
-      opacity: 0;
-      transform: scale(1.06);
-      visibility: hidden;
-    }
+    0% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.06); visibility: hidden; }
   }
-
   @keyframes nxBootHeaderIn {
-    0% {
-      opacity: 0;
-      transform: translate3d(0, -14px, 0);
-    }
-    100% {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-    }
+    0% { opacity: 0; transform: translate3d(0, -14px, 0); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0); }
   }
-
   @keyframes nxBootWalletHeroIn {
-    0% {
-      opacity: 0;
-      transform: translate3d(0, 26px, 0) scale(0.93);
-    }
-    70% {
-      opacity: 1;
-      transform: translate3d(0, -3px, 0) scale(1.012);
-    }
-    100% {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
-    }
+    0% { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.93); }
+    70% { opacity: 1; transform: translate3d(0, -3px, 0) scale(1.012); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
   }
-
   @keyframes nxBootSectionUp {
-    0% {
-      opacity: 0;
-      transform: translate3d(0, 24px, 0);
-    }
-    100% {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-    }
+    0% { opacity: 0; transform: translate3d(0, 24px, 0); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0); }
   }
 
   .nx-rev-splash {
@@ -509,14 +508,8 @@ const HOME_WALLET_CSS = `
     pointer-events: none;
     will-change: opacity, transform;
   }
-  .dark .nx-rev-splash {
-    background: #0B0C10;
-    color: #FFFFFF;
-  }
-  .nx-rev-splash.is-leaving {
-    animation: nxRevCurtainOut 0.46s cubic-bezier(0.32, 0.72, 0, 1) forwards;
-  }
-
+  .dark .nx-rev-splash { background: #0B0C10; color: #FFFFFF; }
+  .nx-rev-splash.is-leaving { animation: nxRevCurtainOut 0.46s cubic-bezier(0.32, 0.72, 0, 1) forwards; }
   .nx-rev-splash-mark-wrap {
     position: relative;
     width: 68px;
@@ -526,7 +519,6 @@ const HOME_WALLET_CSS = `
     justify-content: center;
     animation: nxRevLogoIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-
   .nx-rev-splash-ring {
     position: absolute;
     inset: 0;
@@ -534,10 +526,7 @@ const HOME_WALLET_CSS = `
     border: 1.5px solid rgba(17, 24, 39, 0.16);
     animation: nxRevRingExpand 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards;
   }
-  .dark .nx-rev-splash-ring {
-    border-color: rgba(255, 255, 255, 0.22);
-  }
-
+  .dark .nx-rev-splash-ring { border-color: rgba(255, 255, 255, 0.22); }
   .nx-rev-splash-glyph {
     width: 62px;
     height: 62px;
@@ -551,15 +540,8 @@ const HOME_WALLET_CSS = `
     font-weight: 800;
     letter-spacing: -0.05em;
     box-shadow: 0 14px 32px rgba(17, 24, 39, 0.18);
-    position: relative;
-    overflow: hidden;
   }
-  .dark .nx-rev-splash-glyph {
-    background: #FFFFFF;
-    color: #0B0C10;
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
-  }
-
+  .dark .nx-rev-splash-glyph { background: #FFFFFF; color: #0B0C10; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55); }
   .nx-rev-splash-word {
     margin-top: 14px;
     font-size: 13px;
@@ -570,7 +552,6 @@ const HOME_WALLET_CSS = `
     animation: nxRevLogoIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
   }
 
-  /* Clases escalonadas al aterrizar en el Home */
   .nx-wallet-home.is-boot-anim .nx-boot-header {
     animation: nxBootHeaderIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--boot-offset, 0ms) backwards;
   }
@@ -589,14 +570,12 @@ const HOME_WALLET_CSS = `
     position: relative;
   }
 
-  /* CABECERA ESTILO WALLET */
   .nx-wh-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin: 30px 0px;
-    margin-top: 20px !important;
+    margin: 20px 0 30px;
   }
   .nx-wh-circle-btn {
     width: 40px;
@@ -612,41 +591,14 @@ const HOME_WALLET_CSS = `
     flex-shrink: 0;
     transition: transform 0.12s ease, background-color 0.15s ease;
   }
-  .nx-wh-circle-btn:active {
-    transform: scale(0.93);
-  }
-  .dark .nx-wh-circle-btn {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.12);
-    color: #FFFFFF;
-  }
-  .nx-wh-title-wrap {
-    text-align: center;
-    flex: 1;
-    min-width: 0;
-  }
-  .nx-wh-title {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
-    color: #111827;
-  }
-  .dark .nx-wh-title {
-    color: #FFFFFF;
-  }
-  .nx-wh-subtitle {
-    margin: 2px 0 0;
-    font-size: 11.5px;
-    font-weight: 500;
-    color: #8E929B;
-  }
-  .dark .nx-wh-subtitle {
-    color: rgba(255, 255, 255, 0.56);
-  }
+  .nx-wh-circle-btn:active { transform: scale(0.93); }
+  .dark .nx-wh-circle-btn { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.12); color: #FFFFFF; }
+  .nx-wh-title-wrap { text-align: center; flex: 1; min-width: 0; }
+  .nx-wh-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; color: #111827; }
+  .dark .nx-wh-title { color: #FFFFFF; }
+  .nx-wh-subtitle { margin: 2px 0 0; font-size: 11.5px; font-weight: 500; color: #8E929B; }
+  .dark .nx-wh-subtitle { color: rgba(255, 255, 255, 0.56); }
 
-  /* BUSCADOR SUTIL */
   .nx-wh-search {
     display: flex;
     align-items: center;
@@ -659,31 +611,11 @@ const HOME_WALLET_CSS = `
     color: #8E929B;
     margin-bottom: 16px;
   }
-  .dark .nx-wh-search {
-    background: rgba(255, 255, 255, 0.07);
-    border-color: rgba(255, 255, 255, 0.1);
-    color: rgba(255, 255, 255, 0.6);
-  }
-  .nx-wh-search input {
-    flex: 1;
-    border: 0;
-    background: transparent;
-    outline: none;
-    font-family: inherit;
-    font-size: 13px;
-    color: #111827;
-    min-width: 0;
-  }
-  .dark .nx-wh-search input {
-    color: #FFFFFF;
-  }
+  .dark .nx-wh-search { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.6); }
+  .nx-wh-search input { flex: 1; border: 0; background: transparent; outline: none; font-family: inherit; font-size: 13px; color: #111827; min-width: 0; }
+  .dark .nx-wh-search input { color: #FFFFFF; }
 
-  /* =========================================================
-     CARTERA DE PIEL PERSONALIZABLE CON PULSACIÓN LARGA
-     ========================================================= */
-  .nx-leather-stage,
-  .nx-leather-pouch,
-  .nx-leather-pouch-img {
+  .nx-leather-stage, .nx-leather-pouch, .nx-leather-pouch-img, .nx-modern-wallet-outer, .nx-modern-wallet-card {
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
@@ -698,13 +630,142 @@ const HOME_WALLET_CSS = `
     overflow: visible;
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .nx-leather-stage.is-pressing {
-    transform: scale(0.975);
-  }
-  .nx-leather-stage.is-customizing {
-    transform: scale(1.015);
+  .nx-leather-stage.is-pressing { transform: scale(0.975); }
+  .nx-leather-stage.is-customizing { transform: scale(1.015); }
+
+  /* CARTERA MODERNA (ESTILO AJUSTES, ADAPTADA A DISPONIBLE EN HOME) */
+  @keyframes nxModernCardDrop {
+    0% { opacity: 0; transform: translate3d(0, calc(var(--ty) - 140px), 0) rotate(0deg) scale(0.94); }
+    25% { opacity: 1; }
+    76% { opacity: 1; transform: translate3d(0, calc(var(--ty) + 5px), 0) rotate(var(--rot)) scale(1); }
+    100% { opacity: 1; transform: translate3d(0, var(--ty), 0) rotate(var(--rot)) scale(1); }
   }
 
+  .nx-modern-wallet-outer {
+    width: 100%;
+    padding: 7px;
+    border-radius: 26px;
+    background: #FFFFFF;
+    border: 1px solid #EAECEF;
+    margin: 0 auto 18px;
+    box-sizing: border-box;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .dark .nx-modern-wallet-outer { background: #16171C; border-color: rgba(255, 255, 255, 0.09); }
+  .nx-modern-wallet-outer.is-pressing { transform: scale(0.978); }
+  .nx-modern-wallet-outer.is-customizing { transform: scale(1.012); }
+
+  .nx-modern-wallet-card {
+    position: relative;
+    width: 100%;
+    height: 224px;
+    border-radius: 20px;
+    background: var(--modern-wallet-bg, linear-gradient(180deg, #1E1F24 0%, #141519 100%));
+    overflow: hidden;
+    cursor: pointer;
+    transition: background 0.28s ease;
+  }
+  .nx-modern-wallet-title {
+    position: absolute;
+    top: 15px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: rgba(255, 255, 255, 0.56);
+    z-index: 1;
+    pointer-events: none;
+  }
+  .nx-modern-wallet-stack { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .nx-modern-mini-card {
+    position: absolute;
+    left: 50%;
+    width: 78%;
+    height: 124px;
+    margin-left: -39%;
+    border-radius: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.92);
+    padding: 12px 15px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    color: #FFFFFF;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    pointer-events: auto;
+    overflow: hidden;
+    box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.28);
+    transform: translate3d(0, var(--ty), 0) rotate(var(--rot));
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: nxModernCardDrop 0.95s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) backwards;
+    will-change: transform, opacity;
+  }
+  .nx-modern-wallet-card:hover .nx-modern-mini-card {
+    transform: translate3d(0, calc(var(--ty) - 6px), 0) rotate(var(--rot));
+  }
+  .nx-modern-wallet-pocket {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    height: 126px;
+    border-radius: 16px;
+    z-index: 4;
+    background: var(--modern-wallet-pocket, linear-gradient(180deg, rgba(120, 125, 138, 0.46) 0%, rgba(56, 59, 68, 0.68) 55%, rgba(28, 30, 36, 0.88) 100%));
+    backdrop-filter: blur(22px) saturate(185%);
+    -webkit-backdrop-filter: blur(22px) saturate(185%);
+    border-top: 1px solid rgba(255, 255, 255, 0.38);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.34),
+      inset 0 -10px 22px rgba(0, 0, 0, 0.42),
+      0 -8px 24px rgba(0, 0, 0, 0.28);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 8px;
+    transition: background 0.28s ease;
+  }
+  .nx-modern-balance-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.72);
+    letter-spacing: -0.01em;
+    margin-bottom: 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .nx-modern-balance-row { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .nx-modern-balance-val { font-size: 31px; font-weight: 700; letter-spacing: -0.03em; color: #FFFFFF; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .nx-modern-balance-dec { color: rgba(255, 255, 255, 0.48); font-weight: 600; }
+  .nx-modern-eye-btn {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: rgba(255, 255, 255, 0.88);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    z-index: 6;
+    transition: transform 0.12s ease, background-color 0.15s ease;
+  }
+  .nx-modern-eye-btn:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.16); }
+
+  /* CARTERA CLÁSICA DE PIEL */
   .nx-leather-back-rim {
     position: absolute;
     left: 6px;
@@ -714,7 +775,6 @@ const HOME_WALLET_CSS = `
     border-radius: 24px;
     z-index: 0;
     background: var(--wallet-rim-bg, linear-gradient(180deg, #4B2E1B 0%, #331D0F 100%));
-    box-shadow: none;
     transition: background 0.28s ease;
   }
   .nx-leather-back-rim::before {
@@ -726,34 +786,14 @@ const HOME_WALLET_CSS = `
     pointer-events: none;
     transition: border-color 0.28s ease;
   }
-
-  .nx-leather-fan {
-    position: absolute;
-    left: 18px;
-    right: 18px;
-    top: 6px;
-    height: 136px;
-    z-index: 1;
-  }
+  .nx-leather-fan { position: absolute; left: 18px; right: 18px; top: 6px; height: 136px; z-index: 1; }
 
   @keyframes nxCardTuckIn {
-    0% {
-      opacity: 0;
-      transform: translate3d(0, calc(var(--ty) - 54px), 0) scale(0.94);
-    }
-    30% {
-      opacity: 1;
-    }
-    76% {
-      opacity: 1;
-      transform: translate3d(0, calc(var(--ty) + 4px), 0) scale(1);
-    }
-    100% {
-      opacity: 1;
-      transform: translate3d(0, var(--ty), 0) scale(1);
-    }
+    0% { opacity: 0; transform: translate3d(0, calc(var(--ty) - 54px), 0) scale(0.94); }
+    30% { opacity: 1; }
+    76% { opacity: 1; transform: translate3d(0, calc(var(--ty) + 4px), 0) scale(1); }
+    100% { opacity: 1; transform: translate3d(0, var(--ty), 0) scale(1); }
   }
-
   .nx-leather-fan-card {
     position: absolute;
     left: 0;
@@ -772,19 +812,14 @@ const HOME_WALLET_CSS = `
     text-align: left;
     font-family: inherit;
     cursor: pointer;
-    box-shadow:
-      0 -2px 10px rgba(0, 0, 0, 0.22),
-      inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.32);
     transform: translate3d(0, var(--ty), 0);
     transition: transform .98s cubic-bezier(0.16, 1, 0.3, 1);
     animation: nxCardTuckIn 1.35s cubic-bezier(0.16, 1, 0.3, 1) var(--card-delay, 120ms) backwards;
     will-change: transform, opacity;
   }
-  .nx-leather-fan-card:hover {
-    transform: translate3d(0, calc(var(--ty) - 6px), 0);
-  }
+  .nx-leather-fan-card:hover { transform: translate3d(0, calc(var(--ty) - 6px), 0); }
 
-  /* EFECTO HIELO COMPARTIDO EN TARJETAS */
   .nx-frost-overlay {
     position: absolute;
     inset: 0;
@@ -799,105 +834,39 @@ const HOME_WALLET_CSS = `
     z-index: 2;
   }
 
-  /* EFECTO BRILLO / REFLEJO HOLOGRÁFICO EN TARJETA DEL DETALLE */
   @keyframes nxCardSheenSweep {
-    0% {
-      transform: translateX(-140%) skewX(-22deg);
-      opacity: 0;
-    }
-    25% {
-      opacity: 0.7;
-    }
-    65% {
-      opacity: 0.35;
-    }
-    100% {
-      transform: translateX(220%) skewX(-22deg);
-      opacity: 0;
-    }
+    0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+    25% { opacity: 0.7; }
+    65% { opacity: 0.35; }
+    100% { transform: translateX(220%) skewX(-22deg); opacity: 0; }
   }
-
   .nx-picker-card-shine {
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: radial-gradient(
-      260px circle at var(--shine-x, 75%) var(--shine-y, 20%),
-      rgba(255, 255, 255, 0.34),
-      rgba(255, 255, 255, 0.08) 42%,
-      transparent 72%
-    );
+    background: radial-gradient(260px circle at var(--shine-x, 75%) var(--shine-y, 20%), rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08) 42%, transparent 72%);
     mix-blend-mode: screen;
     pointer-events: none;
     z-index: 2;
-    transition: opacity 0.25s ease;
   }
-
   .nx-picker-card-sweep {
     position: absolute;
     top: -30%;
     bottom: -30%;
     width: 48%;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.06) 35%,
-      rgba(255, 255, 255, 0.26) 50%,
-      rgba(255, 255, 255, 0.06) 65%,
-      transparent 100%
-    );
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.06) 35%, rgba(255, 255, 255, 0.26) 50%, rgba(255, 255, 255, 0.06) 65%, transparent 100%);
     pointer-events: none;
     z-index: 2;
     animation: nxCardSheenSweep 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   }
 
-  /* MÉTRICAS ESTILO WIDGET DEL HOME DENTRO DEL DETALLE DE TARJETA */
-  .nx-picker-metrics-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-  .nx-picker-metric-card {
-    background: #FFFFFF;
-    border: 1px solid #EAECEF;
-    border-radius: 18px;
-    padding: 13px 14px;
-    text-align: left;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-width: 0;
-  }
-  .dark .nx-picker-metric-card {
-    background: #1B1E27;
-    border-color: rgba(255, 255, 255, 0.09);
-  }
-  .nx-picker-metric-card.is-wide {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-  }
-  .nx-picker-metric-lbl {
-    font-size: 11.5px;
-    font-weight: 500;
-    color: #9CA3AF;
-    display: block;
-  }
-  .nx-picker-metric-val {
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    margin-top: 4px;
-    font-variant-numeric: tabular-nums;
-  }
-  .nx-picker-metric-sub {
-    font-size: 11px;
-    font-weight: 600;
-    margin-top: 4px;
-    font-variant-numeric: tabular-nums;
-  }
+  .nx-picker-metrics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .nx-picker-metric-card { background: #FFFFFF; border: 1px solid #EAECEF; border-radius: 18px; padding: 13px 14px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+  .dark .nx-picker-metric-card { background: #1B1E27; border-color: rgba(255, 255, 255, 0.09); }
+  .nx-picker-metric-card.is-wide { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px; }
+  .nx-picker-metric-lbl { font-size: 11.5px; font-weight: 500; color: #9CA3AF; display: block; }
+  .nx-picker-metric-val { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .nx-picker-metric-sub { font-size: 11px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
 
   .nx-leather-pouch {
     position: absolute;
@@ -913,7 +882,6 @@ const HOME_WALLET_CSS = `
     justify-content: space-between;
     cursor: pointer;
   }
-
   .nx-leather-pouch-img {
     position: absolute;
     width: 119%;
@@ -926,33 +894,8 @@ const HOME_WALLET_CSS = `
     filter: var(--wallet-img-filter, none);
     transition: filter 0.28s ease;
   }
-
-  .nx-leather-balance-lbl {
-    font-size: 12px;
-    font-weight: 300;
-    color: rgba(255, 244, 232, 0.78);
-    display: block;
-    margin-bottom: 12px;
-    margin-left: 6px;
-    position: relative;
-    z-index: 2;
-  }
-
-  .nx-leather-balance-val {
-    display: block;
-    font-size: 28px;
-    font-weight: 500;
-    letter-spacing: -0.025em;
-    line-height: 1.05;
-    color: #FFFDF9;
-    font-variant-numeric: tabular-nums;
-    position: relative;
-    z-index: 2;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-    margin-bottom: 12px;
-    margin-left: 6px;
-  }
-
+  .nx-leather-balance-lbl { font-size: 12px; font-weight: 300; color: rgba(255, 244, 232, 0.78); display: block; margin-bottom: 12px; margin-left: 6px; position: relative; z-index: 2; }
+  .nx-leather-balance-val { display: block; font-size: 28px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.05; color: #FFFDF9; font-variant-numeric: tabular-nums; position: relative; z-index: 2; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); margin-bottom: 12px; margin-left: 6px; }
   .nx-leather-eye-btn {
     width: 38px;
     height: 38px;
@@ -961,9 +904,7 @@ const HOME_WALLET_CSS = `
     background: var(--wallet-eye-bg, rgba(94, 60, 38, 0.56));
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.22),
-      0 3px 8px rgba(0, 0, 0, 0.28);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 3px 8px rgba(0, 0, 0, 0.28);
     color: rgba(255, 248, 240, 0.92);
     display: inline-flex;
     align-items: center;
@@ -975,59 +916,13 @@ const HOME_WALLET_CSS = `
     transition: transform 0.12s ease, background-color 0.25s ease, border-color 0.25s ease;
     margin-bottom: 8px;
   }
-  .nx-leather-eye-btn:active {
-    transform: scale(0.93);
-  }
+  .nx-leather-eye-btn:active { transform: scale(0.93); }
 
-  /* SELECTOR DE MUESTRAS DE PIEL */
-  .nx-leather-swatches {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding: 4px 2px 14px;
-  }
-  .nx-leather-swatches::-webkit-scrollbar {
-    display: none;
-  }
-  .nx-leather-swatch-btn {
-    width: 30px;
-    height: 30px;
-    border-radius: 999px;
-    border: 2px solid transparent;
-    padding: 0;
-    cursor: pointer;
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: #FFFFFF;
-    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.28), 0 2px 6px rgba(0, 0, 0, 0.14);
-    transition: transform 0.15s ease, border-color 0.15s ease;
-  }
-  .nx-leather-swatch-btn.active {
-    border-color: #111827;
-    transform: scale(1.1);
-  }
-  .dark .nx-leather-swatch-btn.active {
-    border-color: #FFFFFF;
-  }
-
-  /* =========================================================
-     BARRA INFERIOR COMPACTA (AL MANTENER PULSADA LA CARTERA)
-     ========================================================= */
+  /* BARRA INFERIOR DELGADA AL MANTENER PULSADA LA CARTERA */
   @keyframes nx-slim-bar-up {
-    from {
-      transform: translate3d(0, 100%, 0);
-      opacity: 0.65;
-    }
-    to {
-      transform: translate3d(0, 0, 0);
-      opacity: 1;
-    }
+    from { transform: translate3d(0, 100%, 0); opacity: 0.65; }
+    to { transform: translate3d(0, 0, 0); opacity: 1; }
   }
-
   .nx-wallet-slim-backdrop {
     position: fixed;
     inset: 0;
@@ -1037,7 +932,6 @@ const HOME_WALLET_CSS = `
     align-items: flex-end;
     justify-content: center;
   }
-
   .nx-wallet-slim-sheet {
     width: 100%;
     max-width: 460px;
@@ -1058,28 +952,39 @@ const HOME_WALLET_CSS = `
     box-shadow: 0 -12px 34px rgba(0, 0, 0, 0.52);
     color: #FFFFFF;
   }
-
-  .nx-wallet-slim-header {
-    display: flex;
+  .nx-wallet-slim-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .nx-wallet-style-seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 14px;
+    background: #F3F4F6;
+    border: 1px solid #EAECEF;
+    margin-bottom: 12px;
+  }
+  .dark .nx-wallet-style-seg { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.09); }
+  .nx-wallet-style-opt {
+    height: 34px;
+    border-radius: 10px;
+    border: 0;
+    background: transparent;
+    color: #6B7280;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 10px;
+    justify-content: center;
+    gap: 6px;
+    transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
   }
-
-  .nx-wallet-slim-swatches {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding: 4px 2px 2px;
-  }
-  .nx-wallet-slim-swatches::-webkit-scrollbar {
-    display: none;
-  }
-
+  .dark .nx-wallet-style-opt { color: rgba(255, 255, 255, 0.62); }
+  .nx-wallet-style-opt.active { background: #FFFFFF; color: #111827; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08); }
+  .dark .nx-wallet-style-opt.active { background: #232630; color: #FFFFFF; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+  .nx-wallet-slim-swatches { display: flex; align-items: center; justify-content: space-between; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+  .nx-wallet-slim-swatches::-webkit-scrollbar { display: none; }
   .nx-wallet-slim-dot {
     width: 36px;
     height: 36px;
@@ -1095,31 +1000,14 @@ const HOME_WALLET_CSS = `
     box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.28), 0 3px 8px rgba(0, 0, 0, 0.16);
     transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease;
   }
-  .nx-wallet-slim-dot:active {
-    transform: scale(0.92);
-  }
-  .nx-wallet-slim-dot.active {
-    border-color: #111827;
-    transform: scale(1.1);
-  }
-  .dark .nx-wallet-slim-dot.active {
-    border-color: #FFFFFF;
-  }
+  .nx-wallet-slim-dot:active { transform: scale(0.92); }
+  .nx-wallet-slim-dot.active { border-color: #111827; transform: scale(1.1); }
+  .dark .nx-wallet-slim-dot.active { border-color: #FFFFFF; }
 
-  /* =========================================================
-     ACCIONES RÁPIDAS — DISTRIBUCIÓN UNIFORME Y LIMPIA
-     ========================================================= */
   @keyframes nx-quick-actions-in {
-    from {
-      opacity: 0;
-      transform: translate3d(0, -8px, 0) scale(0.98);
-    }
-    to {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
-    }
+    from { opacity: 0; transform: translate3d(0, -8px, 0) scale(0.98); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
   }
-
   .nx-wh-actions {
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
@@ -1131,650 +1019,113 @@ const HOME_WALLET_CSS = `
     margin: 0 0 22px;
     position: relative;
   }
-  .nx-wh-actions.is-open {
-    animation: nx-quick-actions-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-  .nx-wh-action-btn {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 7px;
-    width: 100%;
-    min-width: 0;
-    background: transparent;
-    border: 0;
-    padding: 0;
-    cursor: pointer;
-    font-family: inherit;
-    color: #111827;
-  }
-  .dark .nx-wh-action-btn {
-    color: #FFFFFF;
-  }
-  .nx-wh-action-icon {
-    width: 46px;
-    height: 46px;
-    border-radius: 999px;
-    background: #FFFFFF;
-    border: 1px solid #EAECEF;
-    color: #111827;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: transform 0.12s ease, background-color 0.15s ease;
-  }
-  .nx-wh-action-btn:active:not(:disabled) .nx-wh-action-icon {
-    transform: scale(0.93);
-    background: #F3F4F6;
-  }
-  .dark .nx-wh-action-icon {
-    background: #16171C;
-    border-color: rgba(255, 255, 255, 0.1);
-    color: #FFFFFF;
-  }
-  .nx-wh-action-lbl {
-    font-size: 11.5px;
-    font-weight: 500;
-    color: #6B7280;
-    white-space: nowrap;
-  }
-  .dark .nx-wh-action-lbl {
-    color: rgba(255, 255, 255, 0.72);
-  }
+  .nx-wh-actions.is-open { animation: nx-quick-actions-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .nx-wh-action-btn { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px; width: 100%; min-width: 0; background: transparent; border: 0; padding: 0; cursor: pointer; font-family: inherit; color: #111827; }
+  .dark .nx-wh-action-btn { color: #FFFFFF; }
+  .nx-wh-action-icon { width: 46px; height: 46px; border-radius: 999px; background: #FFFFFF; border: 1px solid #EAECEF; color: #111827; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform 0.12s ease, background-color 0.15s ease; }
+  .nx-wh-action-btn:active:not(:disabled) .nx-wh-action-icon { transform: scale(0.93); background: #F3F4F6; }
+  .dark .nx-wh-action-icon { background: #16171C; border-color: rgba(255, 255, 255, 0.1); color: #FFFFFF; }
+  .nx-wh-action-lbl { font-size: 11.5px; font-weight: 500; color: #6B7280; white-space: nowrap; }
+  .dark .nx-wh-action-lbl { color: rgba(255, 255, 255, 0.72); }
 
-  /* =========================================================
-     LISTA DE MOVIMIENTOS
-     ========================================================= */
-  .nx-wh-section-heading {
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    margin: 0 0 8px 2px;
-    color: #111827;
-  }
-  .dark .nx-wh-section-heading {
-    color: #FFFFFF;
-  }
-  .nx-wh-month-label {
-    font-size: 13.5px;
-    font-weight: 500;
-    color: #9CA3AF;
-    margin: 0 0 10px 2px;
-    text-transform: capitalize;
-  }
-  .dark .nx-wh-month-label {
-    color: rgba(255, 255, 255, 0.52);
-  }
-  .nx-wh-tx-card {
-    background: #FFFFFF;
-    border-radius: 18px;
-    margin-bottom: 18px;
-    border: 1px solid #EAECEF;
-    overflow: hidden;
-  }
-  .dark .nx-wh-tx-card {
-    background: #16171C;
-    border-color: rgba(255, 255, 255, 0.09);
-  }
+  .nx-wh-section-heading { font-size: 18px; font-weight: 700; letter-spacing: -0.025em; margin: 0 0 8px 2px; color: #111827; }
+  .dark .nx-wh-section-heading { color: #FFFFFF; }
+  .nx-wh-month-label { font-size: 13.5px; font-weight: 500; color: #9CA3AF; margin: 0 0 10px 2px; text-transform: capitalize; }
+  .dark .nx-wh-month-label { color: rgba(255, 255, 255, 0.52); }
+  .nx-wh-tx-card { background: #FFFFFF; border-radius: 18px; margin-bottom: 18px; border: 1px solid #EAECEF; overflow: hidden; }
+  .dark .nx-wh-tx-card { background: #16171C; border-color: rgba(255, 255, 255, 0.09); }
 
-  .nx-wtx-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 13px 14px;
-    cursor: pointer;
-    transition: background-color 0.14s ease;
-  }
-  .nx-wtx-row + .nx-wtx-row {
-    border-top: 1px solid #F1F3F5;
-  }
-  .nx-wtx-row:active {
-    background-color: #F9FAFB;
-  }
-  .dark .nx-wtx-row + .nx-wtx-row {
-    border-top-color: rgba(255, 255, 255, 0.07);
-  }
-  .dark .nx-wtx-row:active {
-    background-color: rgba(255, 255, 255, 0.04);
-  }
+  .nx-wtx-row { display: flex; align-items: center; gap: 12px; padding: 13px 14px; cursor: pointer; transition: background-color 0.14s ease; }
+  .nx-wtx-row + .nx-wtx-row { border-top: 1px solid #F1F3F5; }
+  .nx-wtx-row:active { background-color: #F9FAFB; }
+  .dark .nx-wtx-row + .nx-wtx-row { border-top-color: rgba(255, 255, 255, 0.07); }
+  .dark .nx-wtx-row:active { background-color: rgba(255, 255, 255, 0.04); }
+  .nx-wtx-avatar { width: 40px; height: 40px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; flex-shrink: 0; }
+  .nx-wtx-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .nx-wtx-title { font-size: 14.5px; font-weight: 500; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dark .nx-wtx-title { color: #FFFFFF; }
+  .nx-wtx-sub { font-size: 12px; font-weight: 400; color: #9CA3AF; font-variant-numeric: tabular-nums; }
+  .nx-wtx-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0; }
+  .nx-wtx-amount { font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .nx-wtx-amount.expense { color: #D93829; }
+  .nx-wtx-amount.income { color: #111827; }
+  .dark .nx-wtx-amount.income { color: #FFFFFF; }
+  .nx-wtx-cat { font-size: 11.5px; font-weight: 400; color: #9CA3AF; }
+  .nx-wtx-chevron { color: #9CA3AF; flex-shrink: 0; margin-left: 2px; }
 
-  .nx-wtx-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 999px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 15px;
-    font-weight: 700;
-    flex-shrink: 0;
-  }
+  .nx-wh-widgets-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .nx-wh-widget { background: #FFFFFF; border: 1px solid #EAECEF; border-radius: 18px; padding: 16px; text-align: left; font-family: inherit; color: #111827; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; transition: background-color 0.14s ease, transform 0.12s ease; }
+  button.nx-wh-widget:active { transform: scale(0.985); background-color: #F9FAFB; }
+  .dark .nx-wh-widget { background: #16171C; border-color: rgba(255, 255, 255, 0.09); color: #FFFFFF; }
+  .nx-wh-cat-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; background: transparent; border: 0; padding: 9px 0; cursor: pointer; color: inherit; font-family: inherit; }
+  .nx-wh-cat-row + .nx-wh-cat-row { border-top: 1px solid #F1F3F5; }
+  .dark .nx-wh-cat-row + .nx-wh-cat-row { border-top-color: rgba(255, 255, 255, 0.07); }
 
-  .nx-wtx-main {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .nx-wtx-title {
-    font-size: 14.5px;
-    font-weight: 500;
-    color: #111827;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .dark .nx-wtx-title {
-    color: #FFFFFF;
-  }
-  .nx-wtx-sub {
-    font-size: 12px;
-    font-weight: 400;
-    color: #9CA3AF;
-    font-variant-numeric: tabular-nums;
-  }
+  .nx-card-picker-backdrop { position: fixed; inset: 0; z-index: 10020; background: rgba(10, 12, 20, 0.46); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: flex-end; justify-content: center; }
+  .nx-card-picker-sheet { width: 100%; max-width: 460px; max-height: 90dvh; overflow-y: auto; border-radius: 30px 30px 0 0; background: #FAFAFB; color: #111827; padding: 10px 18px calc(24px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -16px 44px rgba(0, 0, 0, 0.25); animation: nx-picker-up 0.28s cubic-bezier(0.32, 0.72, 0, 1); }
+  .dark .nx-card-picker-sheet { background: #13151C; color: #FFFFFF; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+  @keyframes nx-picker-up { from { transform: translateY(100%); opacity: 0.7; } to { transform: translateY(0); opacity: 1; } }
+  .nx-picker-grabber { width: 38px; height: 5px; border-radius: 999px; background: rgba(15, 23, 42, 0.18); margin: 0 auto 12px; }
+  .dark .nx-picker-grabber { background: rgba(255, 255, 255, 0.25); }
+  .nx-picker-carousel { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin: 0 -18px 8px; padding: 6px 24px 20px; background: transparent; }
+  .nx-picker-carousel::-webkit-scrollbar { display: none; }
+  .nx-picker-slide { flex: 0 0 calc(100% - 16px); scroll-snap-align: center; scroll-snap-stop: always; background: transparent; }
+  .nx-picker-card { position: relative; overflow: hidden; width: 100%; aspect-ratio: 1.65 / 1; border-radius: 22px; padding: 20px; box-sizing: border-box; color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between; border: 0; box-shadow: 0 10px 22px rgba(15, 23, 42, 0.14); }
+  .dark .nx-picker-card { box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35); }
 
-  .nx-wtx-right {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 2px;
-    flex-shrink: 0;
-  }
-  .nx-wtx-amount {
-    font-size: 14.5px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.01em;
-  }
-  .nx-wtx-amount.expense {
-    color: #D93829;
-  }
-  .nx-wtx-amount.income {
-    color: #111827;
-  }
-  .dark .nx-wtx-amount.income {
-    color: #FFFFFF;
-  }
-  .nx-wtx-cat {
-    font-size: 11.5px;
-    font-weight: 400;
-    color: #9CA3AF;
-  }
+  .nx-picker-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 16px; }
+  .nx-picker-action-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; background: transparent; border: 0; padding: 0; cursor: pointer; font-family: inherit; color: inherit; }
+  .nx-picker-action-circle { width: 44px; height: 44px; border-radius: 999px; background: #FFFFFF; border: 1px solid #EAECEF; color: #111827; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.12s ease, background-color 0.15s ease; }
+  .nx-picker-action-btn:active .nx-picker-action-circle { transform: scale(0.92); }
+  .dark .nx-picker-action-circle { background: #1B1E27; border-color: rgba(255, 255, 255, 0.12); color: #FFFFFF; }
+  .nx-picker-action-circle.frozen { background: #38BDF8; border-color: #38BDF8; color: #0F172A; }
+  .nx-picker-action-lbl { font-size: 11.5px; font-weight: 500; color: #6B7280; }
+  .dark .nx-picker-action-lbl { color: rgba(255, 255, 255, 0.72); }
 
-  .nx-wtx-chevron {
-    color: #9CA3AF;
-    flex-shrink: 0;
-    margin-left: 2px;
-  }
+  .nx-picker-tx-box { background: #FFFFFF; border-radius: 18px; margin-bottom: 14px; border: 1px solid #EAECEF; overflow: hidden; }
+  .dark .nx-picker-tx-box { background: #1B1E27; border-color: rgba(255, 255, 255, 0.09); }
+  .nx-picker-select-btn { width: 100%; height: 50px; border-radius: 999px; border: 0; background: #111827; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .dark .nx-picker-select-btn { background: #FFFFFF; color: #111827; }
 
-  /* =========================================================
-     WIDGETS
-     ========================================================= */
-  .nx-wh-widgets-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .nx-wh-widget {
-    background: #FFFFFF;
-    border: 1px solid #EAECEF;
-    border-radius: 18px;
-    padding: 16px;
-    text-align: left;
-    font-family: inherit;
-    color: #111827;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    transition: background-color 0.14s ease, transform 0.12s ease;
-  }
-  button.nx-wh-widget:active {
-    transform: scale(0.985);
-    background-color: #F9FAFB;
-  }
-  .dark .nx-wh-widget {
-    background: #16171C;
-    border-color: rgba(255, 255, 255, 0.09);
-    color: #FFFFFF;
-  }
-  .nx-wh-cat-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    width: 100%;
-    background: transparent;
-    border: 0;
-    padding: 9px 0;
-    cursor: pointer;
-    color: inherit;
-    font-family: inherit;
-  }
-  .nx-wh-cat-row + .nx-wh-cat-row {
-    border-top: 1px solid #F1F3F5;
-  }
-  .dark .nx-wh-cat-row + .nx-wh-cat-row {
-    border-top-color: rgba(255, 255, 255, 0.07);
-  }
+  .nx-more-backdrop { position: fixed; inset: 0; z-index: 55; background: rgba(0, 0, 0, 0.18); }
+  .nx-more-popover { position: absolute; right: 0; bottom: calc(100% + 10px); width: 224px; z-index: 20; border-radius: 18px; background: rgba(24, 26, 33, 0.96); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 16px 40px rgba(15, 23, 42, 0.28); overflow: hidden; }
+  .nx-more-item { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; background: transparent; border: 0; color: #FFFFFF; font-family: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; transition: background-color 0.14s ease; }
+  .nx-more-item:active { background: rgba(255, 255, 255, 0.08); }
+  .nx-more-item + .nx-more-item { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+  .nx-more-item.danger { color: #F87171; }
+  .dark .nx-more-popover { background: rgba(255, 255, 255, 0.97); border: 1px solid #EAECEF; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
+  .dark .nx-more-item { color: #111827; }
+  .dark .nx-more-item:active { background: #F3F4F6; }
+  .dark .nx-more-item + .nx-more-item { border-top: 1px solid #F1F3F5; }
+  .dark .nx-more-item.danger { color: #DC2626; }
 
-  /* POPUP DESLIZABLE PARA ELEGIR TARJETA / CUENTA */
-  .nx-card-picker-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 10020;
-    background: rgba(10, 12, 20, 0.46);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-  }
-  .nx-card-picker-sheet {
-    width: 100%;
-    max-width: 460px;
-    max-height: 90dvh;
-    overflow-y: auto;
-    border-radius: 30px 30px 0 0;
-    background: #FAFAFB;
-    color: #111827;
-    padding: 10px 18px calc(24px + env(safe-area-inset-bottom, 0px));
-    box-shadow: 0 -16px 44px rgba(0, 0, 0, 0.25);
-    animation: nx-picker-up 0.28s cubic-bezier(0.32, 0.72, 0, 1);
-  }
-  .dark .nx-card-picker-sheet {
-    background: #13151C;
-    color: #FFFFFF;
-    border-top: 1px solid rgba(255, 255, 255, 0.14);
-  }
-  @keyframes nx-picker-up {
-    from { transform: translateY(100%); opacity: 0.7; }
-    to { transform: translateY(0); opacity: 1; }
-  }
-  .nx-picker-grabber {
-    width: 38px;
-    height: 5px;
-    border-radius: 999px;
-    background: rgba(15, 23, 42, 0.18);
-    margin: 0 auto 12px;
-  }
-  .dark .nx-picker-grabber {
-    background: rgba(255, 255, 255, 0.25);
-  }
-  .nx-picker-carousel {
-    display: flex;
-    gap: 14px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    margin: 0 -18px 8px;
-    padding: 6px 24px 20px;
-    background: transparent;
-  }
-  .nx-picker-carousel::-webkit-scrollbar {
-    display: none;
-  }
-  .nx-picker-slide {
-    flex: 0 0 calc(100% - 16px);
-    scroll-snap-align: center;
-    scroll-snap-stop: always;
-    background: transparent;
-  }
-  .nx-picker-card {
-    position: relative;
-    overflow: hidden;
-    width: 100%;
-    aspect-ratio: 1.65 / 1;
-    border-radius: 22px;
-    padding: 20px;
-    box-sizing: border-box;
-    color: #FFFFFF;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    border: 0;
-    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.14);
-  }
-  .dark .nx-picker-card {
-    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
-  }
+  .nx-leather-balance-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; z-index: 2; margin-bottom: 12px; margin-left: 6px; }
+  .nx-leather-balance-row .nx-leather-balance-val { margin: 0; }
+  .nx-leather-pct-badge { font-size: 11.5px; font-weight: 600; padding: 3px 7px; border-radius: 999px; line-height: 1.1; font-variant-numeric: tabular-nums; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .nx-leather-pct-badge.up { color: #4ADE80; }
+  .nx-leather-pct-badge.down { color: #F87171; }
 
-  /* ACCIONES DE CUENTA DENTRO DEL POPUP DE TARJETAS */
-  .nx-picker-actions {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin: 0 0 16px;
-  }
-  .nx-picker-action-btn {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    background: transparent;
-    border: 0;
-    padding: 0;
-    cursor: pointer;
-    font-family: inherit;
-    color: inherit;
-  }
-  .nx-picker-action-circle {
-    width: 44px;
-    height: 44px;
-    border-radius: 999px;
-    background: #FFFFFF;
-    border: 1px solid #EAECEF;
-    color: #111827;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.12s ease, background-color 0.15s ease;
-  }
-  .nx-picker-action-btn:active .nx-picker-action-circle {
-    transform: scale(0.92);
-  }
-  .dark .nx-picker-action-circle {
-    background: #1B1E27;
-    border-color: rgba(255, 255, 255, 0.12);
-    color: #FFFFFF;
-  }
-  .nx-picker-action-circle.frozen {
-    background: #38BDF8;
-    border-color: #38BDF8;
-    color: #0F172A;
-  }
-  .nx-picker-action-lbl {
-    font-size: 11.5px;
-    font-weight: 500;
-    color: #6B7280;
-  }
-  .dark .nx-picker-action-lbl {
-    color: rgba(255, 255, 255, 0.72);
-  }
+  .nx-wh-slider-widget { padding: 0; overflow: hidden; position: relative; cursor: default; }
+  .nx-wh-slider-track { display: flex; width: 100%; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .nx-wh-slider-track::-webkit-scrollbar { display: none; }
+  .nx-wh-slide { flex: 0 0 100%; width: 100%; scroll-snap-align: start; scroll-snap-stop: always; padding: 16px 16px 24px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; background: transparent; border: 0; text-align: left; color: inherit; font-family: inherit; cursor: pointer; }
+  .nx-wh-slide-dots { position: absolute; bottom: 8px; left: 0; right: 0; display: flex; justify-content: center; gap: 5px; z-index: 2; }
+  .nx-wh-slide-dot { width: 5px; height: 5px; border-radius: 999px; border: 0; padding: 0; background: rgba(156, 163, 175, 0.45); cursor: pointer; transition: width 0.2s ease, background-color 0.2s ease; }
+  .nx-wh-slide-dot.active { width: 13px; background: #111827; }
+  .dark .nx-wh-slide-dot.active { background: #FFFFFF; }
 
-  .nx-picker-tx-box {
-    background: #FFFFFF;
-    border-radius: 18px;
-    margin-bottom: 14px;
-    border: 1px solid #EAECEF;
-    overflow: hidden;
-  }
-  .dark .nx-picker-tx-box {
-    background: #1B1E27;
-    border-color: rgba(255, 255, 255, 0.09);
-  }
-  .nx-picker-select-btn {
-    width: 100%;
-    height: 50px;
-    border-radius: 999px;
-    border: 0;
-    background: #111827;
-    color: #FFFFFF;
-    font-family: inherit;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-  }
-  .dark .nx-picker-select-btn {
-    background: #FFFFFF;
-    color: #111827;
-  }
-
-  /* POPOVER MÁS */
-  .nx-more-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 55;
-    background: rgba(0, 0, 0, 0.18);
-  }
-  .nx-more-popover {
-    position: absolute;
-    right: 0;
-    bottom: calc(100% + 10px);
-    width: 224px;
-    z-index: 20;
-    border-radius: 18px;
-    background: rgba(24, 26, 33, 0.96);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.28);
-    overflow: hidden;
-  }
-  .nx-more-item {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 15px;
-    background: transparent;
-    border: 0;
-    color: #FFFFFF;
-    font-family: inherit;
-    font-size: 13.5px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.14s ease;
-  }
-  .nx-more-item:active {
-    background: rgba(255, 255, 255, 0.08);
-  }
-  .nx-more-item + .nx-more-item {
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-  }
-  .nx-more-item.danger {
-    color: #F87171;
-  }
-  .dark .nx-more-popover {
-    background: rgba(255, 255, 255, 0.97);
-    border: 1px solid #EAECEF;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
-  }
-  .dark .nx-more-item {
-    color: #111827;
-  }
-  .dark .nx-more-item:active {
-    background: #F3F4F6;
-  }
-  .dark .nx-more-item + .nx-more-item {
-    border-top: 1px solid #F1F3F5;
-  }
-  .dark .nx-more-item.danger {
-    color: #DC2626;
-  }
-
-  /* PORCENTAJE AL LADO DEL BALANCE EN LA CARTERA */
-  .nx-leather-balance-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    position: relative;
-    z-index: 2;
-    margin-bottom: 12px;
-    margin-left: 6px;
-  }
-  .nx-leather-balance-row .nx-leather-balance-val {
-    margin: 0;
-  }
-  .nx-leather-pct-badge {
-    font-size: 11.5px;
-    font-weight: 600;
-    padding: 3px 7px;
-    border-radius: 999px;
-    line-height: 1.1;
-    font-variant-numeric: tabular-nums;
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-  }
-  .nx-leather-pct-badge.up {
-    color: #4ADE80;
-  }
-  .nx-leather-pct-badge.down {
-    color: #F87171;
-  }
-
-  /* SLIDER DE GASTOS / INGRESOS EN EL WIDGET */
-  .nx-wh-slider-widget {
-    padding: 0;
-    overflow: hidden;
-    position: relative;
-    cursor: default;
-  }
-  .nx-wh-slider-track {
-    display: flex;
-    width: 100%;
-    height: 100%;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .nx-wh-slider-track::-webkit-scrollbar {
-    display: none;
-  }
-  .nx-wh-slide {
-    flex: 0 0 100%;
-    width: 100%;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-    padding: 16px 16px 24px;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    background: transparent;
-    border: 0;
-    text-align: left;
-    color: inherit;
-    font-family: inherit;
-    cursor: pointer;
-  }
-  .nx-wh-slide-dots {
-    position: absolute;
-    bottom: 8px;
-    left: 0;
-    right: 0;
-    display: flex;
-    justify-content: center;
-    gap: 5px;
-    z-index: 2;
-  }
-  .nx-wh-slide-dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 999px;
-    border: 0;
-    padding: 0;
-    background: rgba(156, 163, 175, 0.45);
-    cursor: pointer;
-    transition: width 0.2s ease, background-color 0.2s ease;
-  }
-  .nx-wh-slide-dot.active {
-    width: 13px;
-    background: #111827;
-  }
-  .dark .nx-wh-slide-dot.active {
-    background: #FFFFFF;
-  }
-
-  /* AJUSTES DE TARJETA — SLIDER APILADO */
-  .nx-card-slider-shell {
-    position: relative;
-    width: 100%;
-    height: 286px;
-    margin: 6px 0 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    user-select: none;
-  }
-  .nx-card-stack-stage {
-    position: relative;
-    width: 100%;
-    max-width: 310px;
-    height: 182px;
-  }
-  .nx-stack-slide-card {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 182px;
-    border-radius: 20px;
-    padding: 16px 18px;
-    box-sizing: border-box;
-    border: 1.5px solid rgba(255, 255, 255, 0.28);
-    overflow: hidden;
-    color: #FFFFFF;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    cursor: pointer;
-    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
-    will-change: transform, opacity;
-  }
-  .dark .nx-stack-slide-card {
-    border-color: rgba(255, 255, 255, 0.18);
-    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45);
-  }
-  .nx-card-theme-caption {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 0 4px 12px;
-    margin-top: 26px;
-  }
-  .nx-card-dots {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    margin-bottom: 16px;
-  }
-  .nx-card-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 999px;
-    border: 0;
-    padding: 0;
-    background: #D1D5DB;
-    cursor: pointer;
-    transition: width 0.2s ease, background-color 0.2s ease;
-  }
-  .dark .nx-card-dot {
-    background: rgba(255, 255, 255, 0.22);
-  }
-  .nx-card-dot.active {
-    width: 18px;
-    background: #111827;
-  }
-  .dark .nx-card-dot.active {
-    background: #FFFFFF;
-  }
-  .nx-settings-box {
-    background: #FFFFFF;
-    border: 1px solid #EAECEF;
-    border-radius: 18px;
-    padding: 14px 16px;
-    margin-bottom: 14px;
-  }
-  .dark .nx-settings-box {
-    background: #16171C;
-    border-color: rgba(255, 255, 255, 0.09);
-  }
+  .nx-card-slider-shell { position: relative; width: 100%; height: 286px; margin: 6px 0 12px; display: flex; align-items: center; justify-content: center; user-select: none; }
+  .nx-card-stack-stage { position: relative; width: 100%; max-width: 310px; height: 182px; }
+  .nx-stack-slide-card { position: absolute; left: 0; right: 0; top: 0; height: 182px; border-radius: 20px; padding: 16px 18px; box-sizing: border-box; border: 1.5px solid rgba(255, 255, 255, 0.28); overflow: hidden; color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18); will-change: transform, opacity; }
+  .dark .nx-stack-slide-card { border-color: rgba(255, 255, 255, 0.18); box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45); }
+  .nx-card-theme-caption { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px 12px; margin-top: 26px; }
+  .nx-card-dots { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 16px; }
+  .nx-card-dot { width: 6px; height: 6px; border-radius: 999px; border: 0; padding: 0; background: #D1D5DB; cursor: pointer; transition: width 0.2s ease, background-color 0.2s ease; }
+  .dark .nx-card-dot { background: rgba(255, 255, 255, 0.22); }
+  .nx-card-dot.active { width: 18px; background: #111827; }
+  .dark .nx-card-dot.active { background: #FFFFFF; }
+  .nx-settings-box { background: #FFFFFF; border: 1px solid #EAECEF; border-radius: 18px; padding: 14px 16px; margin-bottom: 14px; }
+  .dark .nx-settings-box { background: #16171C; border-color: rgba(255, 255, 255, 0.09); }
 `;
 
 const HomeOverview = ({
@@ -1808,7 +1159,6 @@ const HomeOverview = ({
     deleteTransaction,
   } = useFinance();
 
-  // Control de animación de entrada estilo Revolut (splash en primera carga de sesión + cascada elástica)
   const [introStage, setIntroStage] = useState(() => {
     try {
       return sessionStorage.getItem(REVOLUT_INTRO_SESSION_KEY) ? "done" : "hold";
@@ -1820,19 +1170,11 @@ const HomeOverview = ({
 
   useEffect(() => {
     if (introStage === "done") return undefined;
-
     try {
       sessionStorage.setItem(REVOLUT_INTRO_SESSION_KEY, "1");
     } catch {}
-
-    const leaveTimer = window.setTimeout(() => {
-      setIntroStage("leaving");
-    }, 520);
-
-    const doneTimer = window.setTimeout(() => {
-      setIntroStage("done");
-    }, 980);
-
+    const leaveTimer = window.setTimeout(() => setIntroStage("leaving"), 520);
+    const doneTimer = window.setTimeout(() => setIntroStage("done"), 980);
     return () => {
       window.clearTimeout(leaveTimer);
       window.clearTimeout(doneTimer);
@@ -1841,9 +1183,16 @@ const HomeOverview = ({
   }, []);
 
   const [, setBgConfig] = useState(() => getSavedHomeBackground());
-  const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
   const [isQuickActionsOpen, setIsQuickActionsOpen] = useState(false);
+
+  const [walletStyle, setWalletStyle] = useState(() => {
+    try {
+      return localStorage.getItem(WALLET_STYLE_STORAGE_KEY) === "modern" ? "modern" : "classic";
+    } catch {
+      return "classic";
+    }
+  });
 
   const [walletColorId, setWalletColorId] = useState(() => {
     try {
@@ -1864,6 +1213,14 @@ const HomeOverview = ({
     [walletColorId],
   );
 
+  const handleSelectWalletStyle = (nextStyle) => {
+    triggerHaptic("light");
+    setWalletStyle(nextStyle);
+    try {
+      localStorage.setItem(WALLET_STYLE_STORAGE_KEY, nextStyle);
+    } catch {}
+  };
+
   const handleSelectWalletColor = (id) => {
     triggerHaptic("light");
     setWalletColorId(id);
@@ -1879,6 +1236,8 @@ const HomeOverview = ({
       "--wallet-stitch-color": activeLeatherTheme.stitchColor,
       "--wallet-eye-bg": activeLeatherTheme.eyeBg,
       "--wallet-eye-border": activeLeatherTheme.eyeBorder,
+      "--modern-wallet-bg": activeLeatherTheme.modernBg,
+      "--modern-wallet-pocket": activeLeatherTheme.modernPocket,
     }),
     [activeLeatherTheme],
   );
@@ -1889,7 +1248,7 @@ const HomeOverview = ({
   };
 
   const handleWalletPointerDown = (e) => {
-    if (e.target.closest(".nx-leather-eye-btn")) return;
+    if (e.target.closest(".nx-leather-eye-btn") || e.target.closest(".nx-modern-eye-btn")) return;
     if (e.button && e.button !== 0) return;
 
     walletDidLongPressRef.current = false;
@@ -1965,9 +1324,7 @@ const HomeOverview = ({
     useElasticScroll(75, 0.35);
 
   useEffect(() => {
-    const handleBgChanged = (e) => {
-      setBgConfig(e.detail || getSavedHomeBackground());
-    };
+    const handleBgChanged = (e) => setBgConfig(e.detail || getSavedHomeBackground());
     window.addEventListener(HOME_BG_EVENT, handleBgChanged);
     return () => window.removeEventListener(HOME_BG_EVENT, handleBgChanged);
   }, []);
@@ -1979,7 +1336,6 @@ const HomeOverview = ({
         triggerHaptic("cardSettle");
       }
     }, settleDelay);
-
     return () => window.clearTimeout(settleTimer);
   }, [didHaveSplash]);
 
@@ -2084,9 +1440,7 @@ const HomeOverview = ({
       if (!el) return;
       const idx = Math.max(0, accountsWithCards.findIndex((a) => a.id === targetId));
       const slide = el.children[idx];
-      if (slide) {
-        el.scrollTo({ left: slide.offsetLeft - 24, behavior: "auto" });
-      }
+      if (slide) el.scrollTo({ left: slide.offsetLeft - 24, behavior: "auto" });
     });
   };
 
@@ -2106,9 +1460,7 @@ const HomeOverview = ({
           closestIdx = idx;
         }
       });
-      if (accountsWithCards[closestIdx]) {
-        setPreviewAccountId(accountsWithCards[closestIdx].id);
-      }
+      if (accountsWithCards[closestIdx]) setPreviewAccountId(accountsWithCards[closestIdx].id);
     }, 80);
   };
 
@@ -2131,6 +1483,23 @@ const HomeOverview = ({
     ].slice(-3);
   }, [accountsWithCards, activeProfileId]);
 
+  const modernStackCards = useMemo(() => {
+    const ordered = [
+      ...accountsWithCards.filter((a) => a.id !== activeProfileId),
+      ...accountsWithCards.filter((a) => a.id === activeProfileId),
+    ].slice(-4);
+
+    const posesByCount = {
+      1: [{ ty: "60px", rot: "0deg" }],
+      2: [{ ty: "42px", rot: "-6deg" }, { ty: "66px", rot: "0deg" }],
+      3: [{ ty: "32px", rot: "10deg" }, { ty: "48px", rot: "-5deg" }, { ty: "68px", rot: "0deg" }],
+      4: [{ ty: "26px", rot: "-9deg" }, { ty: "38px", rot: "9deg" }, { ty: "52px", rot: "-4deg" }, { ty: "68px", rot: "0deg" }],
+    };
+
+    const poses = posesByCount[ordered.length] || posesByCount[1];
+    return ordered.map((card, idx) => ({ ...card, ...poses[idx] }));
+  }, [accountsWithCards, activeProfileId]);
+
   const monthPrefix = `${filters.year}-${String(filters.month + 1).padStart(2, "0")}`;
   const monthName = new Intl.DateTimeFormat("es-ES", { month: "long" }).format(
     new Date(filters.year, filters.month, 1),
@@ -2142,9 +1511,7 @@ const HomeOverview = ({
   );
 
   const previewMonthMetrics = useMemo(() => {
-    if (!previewAccount) {
-      return { expenses: 0, income: 0, net: 0, count: 0 };
-    }
+    if (!previewAccount) return { expenses: 0, income: 0, net: 0, count: 0 };
     return (previewAccount.txs || []).reduce(
       (acc, tx) => {
         if (typeof tx?.date !== "string" || !tx.date.startsWith(monthPrefix)) return acc;
@@ -2227,7 +1594,6 @@ const HomeOverview = ({
 
       const currentVal = cumulative[cutoffDay - 1]?.value || 0;
       const maxY = Math.max(currentVal, 1);
-
       const toCoord = (day, val) => ({
         x: ((day - 1) / Math.max(1, daysInMonth - 1)) * 140,
         y: 42 - (val / maxY) * 32,
@@ -2247,6 +1613,15 @@ const HomeOverview = ({
   }, [monthlyTransactions, filters.year, filters.month]);
 
   const walletBalance = availableThisMonth;
+
+  const formattedModernBalance = formatEuro(walletBalance, { minDecimals: 2, maxDecimals: 2 });
+  const modernCommaIdx = formattedModernBalance.indexOf(",");
+  const modernBalanceInt = isAmountsHidden
+    ? "€••••"
+    : (modernCommaIdx === -1 ? formattedModernBalance : formattedModernBalance.slice(0, modernCommaIdx));
+  const modernBalanceDec = isAmountsHidden || modernCommaIdx === -1
+    ? ""
+    : formattedModernBalance.slice(modernCommaIdx);
 
   const { totalWealth, allAccountsMonthlyDelta } = useMemo(() => {
     const accountList = profiles.length > 0 ? profiles : activeProfile ? [activeProfile] : [];
@@ -2313,20 +1688,13 @@ const HomeOverview = ({
     return { items, segments };
   }, [monthlyTransactions, totals.expenses, monthlyCategoryCaps]);
 
-  const displayMoney = (val) => (
-    isAmountsHidden
-      ? "€••••"
-      : formatEuro(val, { minDecimals: 2, maxDecimals: 2 })
-  );
+  const displayMoney = (val) => (isAmountsHidden ? "€••••" : formatEuro(val, { minDecimals: 2, maxDecimals: 2 }));
 
   const displayCompactMoney = (val) => {
     if (isAmountsHidden) return "€••••";
     const num = Number(val) || 0;
     const isWhole = Number.isInteger(num);
-    return formatEuro(num, {
-      minDecimals: isWhole ? 0 : 2,
-      maxDecimals: 2,
-    });
+    return formatEuro(num, { minDecimals: isWhole ? 0 : 2, maxDecimals: 2 });
   };
 
   const formatDonutTotal = (val) => {
@@ -2359,27 +1727,15 @@ const HomeOverview = ({
       return { ym, label, items: list };
     });
 
-    if (showAllTx) {
-      return { groupedMonths: allGroups, hasMoreToExpand: allGroups.length > 0 };
-    }
+    if (showAllTx) return { groupedMonths: allGroups, hasMoreToExpand: allGroups.length > 0 };
 
     const currentMonthGroup = allGroups.find((g) => g.ym === monthPrefix);
     const totalCount = filtered.length;
 
-    if (!currentMonthGroup) {
-      return {
-        groupedMonths: [],
-        hasMoreToExpand: totalCount > 0,
-      };
-    }
+    if (!currentMonthGroup) return { groupedMonths: [], hasMoreToExpand: totalCount > 0 };
 
     return {
-      groupedMonths: [
-        {
-          ...currentMonthGroup,
-          items: currentMonthGroup.items.slice(0, 5),
-        },
-      ],
+      groupedMonths: [{ ...currentMonthGroup, items: currentMonthGroup.items.slice(0, 5) }],
       hasMoreToExpand: totalCount > 5 || allGroups.length > 1,
     };
   }, [transactions, query, showAllTx, monthPrefix, filters.year]);
@@ -2402,12 +1758,8 @@ const HomeOverview = ({
     >
       <style>{HOME_WALLET_CSS}</style>
 
-      {/* CORTINILLA DE APERTURA ESTILO REVOLUT */}
       {introStage !== "done" && createPortal(
-        <div
-          className={`nx-rev-splash ${introStage === "leaving" ? "is-leaving" : ""}`}
-          aria-hidden="true"
-        >
+        <div className={`nx-rev-splash ${introStage === "leaving" ? "is-leaving" : ""}`} aria-hidden="true">
           <div className="nx-rev-splash-mark-wrap">
             <span className="nx-rev-splash-ring" />
             <div className="nx-rev-splash-glyph">W</div>
@@ -2422,11 +1774,7 @@ const HomeOverview = ({
         document.body,
       )}
 
-      <div
-        className="nx-wallet-home is-boot-anim"
-        style={{ "--boot-offset": bootOffsetMs }}
-      >
-        {/* CABECERA: MENÚ + WALLET + AÑADIR */}
+      <div className="nx-wallet-home is-boot-anim" style={{ "--boot-offset": bootOffsetMs }}>
         <div className="nx-wh-header nx-boot-header">
           <button
             type="button"
@@ -2466,22 +1814,14 @@ const HomeOverview = ({
             style={{ cursor: "pointer" }}
           >
             <h1 className="nx-wh-title">Wallet</h1>
-            <p className="nx-wh-subtitle">
-              {capitalizedMonth} · Mis Tarjetas y Movimientos
-            </p>
+            <p className="nx-wh-subtitle">{capitalizedMonth} · Mis Tarjetas y Movimientos</p>
           </div>
 
-          <button
-            type="button"
-            className="nx-wh-circle-btn"
-            onClick={openAddAccountModal}
-            aria-label="Nueva cuenta"
-          >
+          <button type="button" className="nx-wh-circle-btn" onClick={openAddAccountModal} aria-label="Nueva cuenta">
             <Plus size={19} strokeWidth={2.3} />
           </button>
         </div>
 
-        {/* BUSCADOR */}
         {(showSearch || query) && (
           <div className="nx-wh-search">
             <Search size={14} strokeWidth={2} />
@@ -2503,113 +1843,208 @@ const HomeOverview = ({
           </div>
         )}
 
-        {/* CARTERA DE PIEL PERSONALIZABLE CON PULSACIÓN LARGA */}
-        <div
-          className={`nx-leather-stage nx-boot-wallet ${isPressingWallet ? "is-pressing" : ""} ${isWalletSlimBarOpen ? "is-customizing" : ""}`}
-          style={leatherCssVars}
-          onContextMenu={(e) => e.preventDefault()}
-        >
-          <div className="nx-leather-back-rim" aria-hidden="true" />
+        {walletStyle === "modern" ? (
+          <div
+            className={`nx-modern-wallet-outer nx-boot-wallet ${isPressingWallet ? "is-pressing" : ""} ${isWalletSlimBarOpen ? "is-customizing" : ""}`}
+            style={leatherCssVars}
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            <div
+              className="nx-modern-wallet-card"
+              onPointerDown={handleWalletPointerDown}
+              onPointerMove={handleWalletPointerMove}
+              onPointerUp={handleWalletPointerEnd}
+              onPointerCancel={handleWalletPointerEnd}
+              onPointerLeave={handleWalletPointerEnd}
+              onContextMenu={(e) => e.preventDefault()}
+              onClick={() => {
+                if (walletDidLongPressRef.current) {
+                  walletDidLongPressRef.current = false;
+                  return;
+                }
+                openPickerAt(activeProfileId);
+              }}
+              role="button"
+              tabIndex={0}
+              aria-label="Toca para cambiar de tarjeta o mantén pulsado para personalizar la cartera"
+            >
+              <span className="nx-modern-wallet-title">Wallet</span>
 
-          <div className="nx-leather-fan">
-            {fanCards.map((card, idx) => {
-              const isCardFrozen = Boolean(frozenMap[card.id]);
-              const cardDelayMs = (didHaveSplash ? 520 : 80) + idx * 110;
-              return (
-                <button
-                  key={card.id}
-                  type="button"
-                  className="nx-leather-fan-card"
-                  onClick={() => openPickerAt(card.id)}
-                  style={{
-                    background: card.bg,
-                    "--ty": `${idx * 13}px`,
-                    "--card-delay": `${cardDelayMs}ms`,
-                    zIndex: idx + 1,
-                  }}
-                  aria-label={`Ver tarjeta ${card.name}`}
-                >
-                  {isCardFrozen && <div className="nx-frost-overlay" />}
+              <div className="nx-modern-wallet-stack">
+                {modernStackCards.map((card, idx) => {
+                  const isLightCard = card.bg.includes("#E2E8F0");
+                  const isCardFrozen = Boolean(frozenMap[card.id]);
+                  const delayMs = (didHaveSplash ? 500 : 60) + idx * 130;
+                  return (
+                    <button
+                      key={card.id}
+                      type="button"
+                      className="nx-modern-mini-card"
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openPickerAt(card.id);
+                      }}
+                      style={{
+                        background: card.bg,
+                        "--ty": card.ty,
+                        "--rot": card.rot,
+                        "--delay": `${delayMs}ms`,
+                        zIndex: idx + 1,
+                      }}
+                      aria-label={`Ver tarjeta ${card.name}`}
+                    >
+                      {isCardFrozen && <div className="nx-frost-overlay" />}
+                      <ModernNetworkMark net={card.net} isLight={isLightCard} />
+                      <span
+                        style={{
+                          fontSize: "11.5px",
+                          fontWeight: 600,
+                          position: "relative",
+                          zIndex: 3,
+                          color: isLightCard ? "rgba(15, 23, 42, 0.78)" : "rgba(255, 255, 255, 0.9)",
+                        }}
+                      >
+                        {card.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
 
-                  <span style={{ position: "relative", zIndex: 3, fontSize: "12.5px", fontWeight: 700, letterSpacing: "-0.01em" }}>
-                    {card.name}
-                  </span>
+              <div className="nx-modern-wallet-pocket">
+                <span className="nx-modern-balance-label">
+                  Disponible · {activeProfile?.name || "Personal"}
+                  {isActiveFrozen ? <Snowflake size={12} style={{ color: "#38BDF8" }} /> : null}
+                </span>
 
-                  {card.net === "visa" ? (
-                    <span style={{ position: "relative", zIndex: 3, fontSize: "13.5px", fontWeight: 800, fontStyle: "italic", letterSpacing: "-0.04em" }}>
-                      VISA
-                    </span>
-                  ) : card.net === "none" ? null : (
-                    <span style={{ position: "relative", zIndex: 3, display: "inline-flex", alignItems: "center" }}>
-                      <i style={{ width: "15px", height: "15px", borderRadius: "50%", background: "#EB001B", display: "inline-block" }} />
-                      <i style={{ width: "15px", height: "15px", borderRadius: "50%", background: "#F79E1B", marginLeft: "-6px", opacity: 0.92, display: "inline-block" }} />
+                <div className="nx-modern-balance-row">
+                  <strong className="nx-modern-balance-val privacy-sensitive">
+                    {modernBalanceInt}
+                    {modernBalanceDec && <span className="nx-modern-balance-dec">{modernBalanceDec}</span>}
+                  </strong>
+
+                  {!isAmountsHidden && (
+                    <span className={`nx-leather-pct-badge ${isAvailableUp ? "up" : "down"}`}>
+                      {availablePct > 0 ? `+${availablePct}%` : `${availablePct}%`}
                     </span>
                   )}
+                </div>
+
+                <button
+                  type="button"
+                  className="nx-modern-eye-btn"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    triggerHaptic();
+                    setIsAmountsHidden?.((prev) => !prev);
+                  }}
+                  aria-label={isAmountsHidden ? "Mostrar importes" : "Ocultar importes"}
+                >
+                  {isAmountsHidden ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
-              );
-            })}
-          </div>
-
-          <div
-            className="nx-leather-pouch"
-            onPointerDown={handleWalletPointerDown}
-            onPointerMove={handleWalletPointerMove}
-            onPointerUp={handleWalletPointerEnd}
-            onPointerCancel={handleWalletPointerEnd}
-            onPointerLeave={handleWalletPointerEnd}
-            onContextMenu={(e) => e.preventDefault()}
-            onClick={() => {
-              if (walletDidLongPressRef.current) {
-                walletDidLongPressRef.current = false;
-                return;
-              }
-              openPickerAt(activeProfileId);
-            }}
-            role="button"
-            tabIndex={0}
-            aria-label="Toca para cambiar de tarjeta o mantén pulsado para cambiar el color de la cartera"
-          >
-            <img
-              src="/wallet_pouch.png"
-              alt=""
-              className="nx-leather-pouch-img"
-              draggable={false}
-            />
-
-            <div>
-              <span className="nx-leather-balance-lbl">
-                Disponible · {activeProfile?.name || "Personal"}
-                {isActiveFrozen ? <Snowflake size={12} style={{ color: "#38BDF8", marginLeft: "5px" }} /> : ""}
-              </span>
-              <div className="nx-leather-balance-row">
-                <strong className="nx-leather-balance-val privacy-sensitive">
-                  {displayMoney(walletBalance)}
-                </strong>
-                {!isAmountsHidden && (
-                  <span className={`nx-leather-pct-badge ${isAvailableUp ? "up" : "down"}`}>
-                    {availablePct > 0 ? `+${availablePct}%` : `${availablePct}%`}
-                  </span>
-                )}
               </div>
             </div>
-
-            <button
-              type="button"
-              className="nx-leather-eye-btn"
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={(e) => {
-                e.stopPropagation();
-                triggerHaptic();
-                setIsAmountsHidden?.((prev) => !prev);
-              }}
-              aria-label={isAmountsHidden ? "Mostrar importes" : "Ocultar importes"}
-            >
-              {isAmountsHidden ? <EyeOff size={17} /> : <Eye size={17} />}
-            </button>
           </div>
-        </div>
+        ) : (
+          <div
+            className={`nx-leather-stage nx-boot-wallet ${isPressingWallet ? "is-pressing" : ""} ${isWalletSlimBarOpen ? "is-customizing" : ""}`}
+            style={leatherCssVars}
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            <div className="nx-leather-back-rim" aria-hidden="true" />
 
-        {/* 4 ACCIONES RÁPIDAS */}
+            <div className="nx-leather-fan">
+              {fanCards.map((card, idx) => {
+                const isCardFrozen = Boolean(frozenMap[card.id]);
+                const cardDelayMs = (didHaveSplash ? 520 : 80) + idx * 110;
+                return (
+                  <button
+                    key={card.id}
+                    type="button"
+                    className="nx-leather-fan-card"
+                    onClick={() => openPickerAt(card.id)}
+                    style={{
+                      background: card.bg,
+                      "--ty": `${idx * 13}px`,
+                      "--card-delay": `${cardDelayMs}ms`,
+                      zIndex: idx + 1,
+                    }}
+                    aria-label={`Ver tarjeta ${card.name}`}
+                  >
+                    {isCardFrozen && <div className="nx-frost-overlay" />}
+                    <span style={{ position: "relative", zIndex: 3, fontSize: "12.5px", fontWeight: 700, letterSpacing: "-0.01em" }}>
+                      {card.name}
+                    </span>
+                    {card.net === "visa" ? (
+                      <span style={{ position: "relative", zIndex: 3, fontSize: "13.5px", fontWeight: 800, fontStyle: "italic", letterSpacing: "-0.04em" }}>
+                        VISA
+                      </span>
+                    ) : card.net === "none" ? null : (
+                      <span style={{ position: "relative", zIndex: 3, display: "inline-flex", alignItems: "center" }}>
+                        <i style={{ width: "15px", height: "15px", borderRadius: "50%", background: "#EB001B", display: "inline-block" }} />
+                        <i style={{ width: "15px", height: "15px", borderRadius: "50%", background: "#F79E1B", marginLeft: "-6px", opacity: 0.92, display: "inline-block" }} />
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              className="nx-leather-pouch"
+              onPointerDown={handleWalletPointerDown}
+              onPointerMove={handleWalletPointerMove}
+              onPointerUp={handleWalletPointerEnd}
+              onPointerCancel={handleWalletPointerEnd}
+              onPointerLeave={handleWalletPointerEnd}
+              onContextMenu={(e) => e.preventDefault()}
+              onClick={() => {
+                if (walletDidLongPressRef.current) {
+                  walletDidLongPressRef.current = false;
+                  return;
+                }
+                openPickerAt(activeProfileId);
+              }}
+              role="button"
+              tabIndex={0}
+              aria-label="Toca para cambiar de tarjeta o mantén pulsado para personalizar la cartera"
+            >
+              <img src="/wallet_pouch.png" alt="" className="nx-leather-pouch-img" draggable={false} />
+
+              <div>
+                <span className="nx-leather-balance-lbl">
+                  Disponible · {activeProfile?.name || "Personal"}
+                  {isActiveFrozen ? <Snowflake size={12} style={{ color: "#38BDF8", marginLeft: "5px" }} /> : ""}
+                </span>
+                <div className="nx-leather-balance-row">
+                  <strong className="nx-leather-balance-val privacy-sensitive">{displayMoney(walletBalance)}</strong>
+                  {!isAmountsHidden && (
+                    <span className={`nx-leather-pct-badge ${isAvailableUp ? "up" : "down"}`}>
+                      {availablePct > 0 ? `+${availablePct}%` : `${availablePct}%`}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="nx-leather-eye-btn"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  triggerHaptic();
+                  setIsAmountsHidden?.((prev) => !prev);
+                }}
+                aria-label={isAmountsHidden ? "Mostrar importes" : "Ocultar importes"}
+              >
+                {isAmountsHidden ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
+          </div>
+        )}
+
         {isQuickActionsOpen && (
           <div className="nx-wh-actions is-open">
             {isMoreMenuOpen && (
@@ -2635,17 +2070,21 @@ const HomeOverview = ({
                   className="nx-more-item"
                   onClick={() => { triggerHaptic(); setIsMoreMenuOpen(false); setIsWalletSlimBarOpen(true); }}
                 >
-                  <span>Color de cartera</span>
-                  <i
-                    style={{
-                      width: "15px",
-                      height: "15px",
-                      borderRadius: "50%",
-                      backgroundColor: activeLeatherTheme.swatch,
-                      border: "1.5px solid rgba(255,255,255,0.65)",
-                      display: "inline-block",
-                    }}
-                  />
+                  <span>Estilo de cartera</span>
+                  {walletStyle === "modern" ? (
+                    <Sparkles size={15} />
+                  ) : (
+                    <i
+                      style={{
+                        width: "15px",
+                        height: "15px",
+                        borderRadius: "50%",
+                        backgroundColor: activeLeatherTheme.swatch,
+                        border: "1.5px solid rgba(255,255,255,0.65)",
+                        display: "inline-block",
+                      }}
+                    />
+                  )}
                 </button>
                 <button
                   type="button"
@@ -2666,19 +2105,7 @@ const HomeOverview = ({
                 <button
                   type="button"
                   className="nx-more-item"
-                  onClick={() => { triggerHaptic(); setIsMoreMenuOpen(false); setIsThemeModalOpen(true); }}
-                >
-                  <span>Tema</span>
-                  <Palette size={16} />
-                </button>
-                <button
-                  type="button"
-                  className="nx-more-item"
-                  onClick={() => {
-                    triggerHaptic();
-                    setIsMoreMenuOpen(false);
-                    openAddAccountModal();
-                  }}
+                  onClick={() => { triggerHaptic(); setIsMoreMenuOpen(false); openAddAccountModal(); }}
                 >
                   <span>Nueva cuenta</span>
                   <FolderPlus size={16} />
@@ -2705,10 +2132,7 @@ const HomeOverview = ({
               className="nx-wh-action-btn"
               style={{ opacity: isActiveFrozen ? 0.45 : 1 }}
               onClick={() => {
-                if (isActiveFrozen) {
-                  triggerHaptic("error");
-                  return;
-                }
+                if (isActiveFrozen) { triggerHaptic("error"); return; }
                 setIsMoreMenuOpen(false);
                 onQuickAction?.("income");
               }}
@@ -2722,10 +2146,7 @@ const HomeOverview = ({
               className="nx-wh-action-btn"
               style={{ opacity: isActiveFrozen ? 0.45 : 1 }}
               onClick={() => {
-                if (isActiveFrozen) {
-                  triggerHaptic("error");
-                  return;
-                }
+                if (isActiveFrozen) { triggerHaptic("error"); return; }
                 setIsMoreMenuOpen(false);
                 onQuickAction?.("expense");
               }}
@@ -2737,10 +2158,7 @@ const HomeOverview = ({
             <button
               type="button"
               className="nx-wh-action-btn"
-              onClick={() => {
-                setIsMoreMenuOpen(false);
-                onOpenLimits?.();
-              }}
+              onClick={() => { setIsMoreMenuOpen(false); onOpenLimits?.(); }}
             >
               <span className="nx-wh-action-icon"><Landmark size={16} strokeWidth={2.1} /></span>
               <span className="nx-wh-action-lbl">Topes</span>
@@ -2749,10 +2167,7 @@ const HomeOverview = ({
             <button
               type="button"
               className="nx-wh-action-btn"
-              onClick={() => {
-                triggerHaptic();
-                setIsMoreMenuOpen((prev) => !prev);
-              }}
+              onClick={() => { triggerHaptic(); setIsMoreMenuOpen((prev) => !prev); }}
               aria-expanded={isMoreMenuOpen}
             >
               <span className="nx-wh-action-icon"><MoreHorizontal size={18} strokeWidth={2.1} /></span>
@@ -2761,7 +2176,6 @@ const HomeOverview = ({
           </div>
         )}
 
-        {/* MOVIMIENTOS AGRUPADOS POR MES */}
         <div className="nx-boot-feed">
           <h2 className="nx-wh-section-heading">Movimientos</h2>
 
@@ -2781,10 +2195,7 @@ const HomeOverview = ({
               {hasMoreToExpand && (
                 <button
                   type="button"
-                  onClick={() => {
-                    triggerHaptic();
-                    setShowAllTx((prev) => !prev);
-                  }}
+                  onClick={() => { triggerHaptic(); setShowAllTx((prev) => !prev); }}
                   style={{
                     width: "100%",
                     background: "transparent",
@@ -2803,16 +2214,11 @@ const HomeOverview = ({
             </>
           ) : (
             <div className="nx-wh-tx-card" style={{ padding: "22px 16px", textAlign: "center" }}>
-              <p style={{ margin: 0, fontSize: "13px", color: "#9CA3AF" }}>
-                Sin movimientos este mes.
-              </p>
+              <p style={{ margin: 0, fontSize: "13px", color: "#9CA3AF" }}>Sin movimientos este mes.</p>
               {hasMoreToExpand && (
                 <button
                   type="button"
-                  onClick={() => {
-                    triggerHaptic();
-                    setShowAllTx(true);
-                  }}
+                  onClick={() => { triggerHaptic(); setShowAllTx(true); }}
                   style={{
                     marginTop: "10px",
                     background: "transparent",
@@ -2831,7 +2237,6 @@ const HomeOverview = ({
           )}
         </div>
 
-        {/* WIDGETS */}
         <div className="nx-boot-widgets">
           <h2 className="nx-wh-section-heading">Resumen</h2>
 
@@ -3038,32 +2443,23 @@ const HomeOverview = ({
       {isWalletSlimBarOpen && createPortal(
         <div
           className="nx-wallet-slim-backdrop"
-          onClick={() => {
-            triggerHaptic("light");
-            setIsWalletSlimBarOpen(false);
-          }}
+          onClick={() => { triggerHaptic("light"); setIsWalletSlimBarOpen(false); }}
         >
-          <div
-            className="nx-wallet-slim-sheet"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="nx-wallet-slim-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="nx-picker-grabber" style={{ marginBottom: "8px" }} />
 
             <div className="nx-wallet-slim-header">
               <div style={{ display: "flex", alignItems: "baseline", gap: "6px", minWidth: 0 }}>
-                <span style={{ fontSize: "13px", fontWeight: 600 }}>Color de cartera</span>
+                <span style={{ fontSize: "13px", fontWeight: 600 }}>Cartera</span>
                 <span style={{ fontSize: "12px", color: "#9CA3AF", fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                  · {activeLeatherTheme.label}
+                  · {walletStyle === "modern" ? "Moderna" : "Clásica"} · {activeLeatherTheme.label}
                 </span>
               </div>
 
               <button
                 type="button"
-                onClick={() => {
-                  triggerHaptic("light");
-                  setIsWalletSlimBarOpen(false);
-                }}
-                aria-label="Cerrar selector de color"
+                onClick={() => { triggerHaptic("light"); setIsWalletSlimBarOpen(false); }}
+                aria-label="Cerrar selector de cartera"
                 style={{
                   width: "28px",
                   height: "28px",
@@ -3080,6 +2476,29 @@ const HomeOverview = ({
                 }}
               >
                 <X size={14} />
+              </button>
+            </div>
+
+            <div className="nx-wallet-style-seg" role="tablist" aria-label="Estilo de cartera">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={walletStyle === "classic"}
+                className={`nx-wallet-style-opt ${walletStyle === "classic" ? "active" : ""}`}
+                onClick={() => handleSelectWalletStyle("classic")}
+              >
+                <span>Clásica · Piel</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={walletStyle === "modern"}
+                className={`nx-wallet-style-opt ${walletStyle === "modern" ? "active" : ""}`}
+                onClick={() => handleSelectWalletStyle("modern")}
+              >
+                <Sparkles size={13} strokeWidth={2.2} />
+                <span>Moderna · Cristal</span>
               </button>
             </div>
 
@@ -3106,16 +2525,10 @@ const HomeOverview = ({
         document.body,
       )}
 
-      {/* POPUP DESLIZABLE DE TARJETAS + COLOR DE CARTERA + ACCIONES + MOVIMIENTOS */}
+      {/* POPUP DESLIZABLE DE TARJETAS + ACCIONES + MOVIMIENTOS */}
       {isPickerOpen && previewAccount && createPortal(
-        <div
-          className="nx-card-picker-backdrop"
-          onClick={() => setIsPickerOpen(false)}
-        >
-          <div
-            className="nx-card-picker-sheet"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div className="nx-card-picker-backdrop" onClick={() => setIsPickerOpen(false)}>
+          <div className="nx-card-picker-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="nx-picker-grabber" />
 
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
@@ -3140,22 +2553,14 @@ const HomeOverview = ({
               </button>
             </div>
 
-            <div
-              ref={pickerCarouselRef}
-              className="nx-picker-carousel"
-              onScroll={handlePickerScroll}
-            >
+            <div ref={pickerCarouselRef} className="nx-picker-carousel" onScroll={handlePickerScroll}>
               {accountsWithCards.map((acc) => {
                 const isFrozen = Boolean(frozenMap[acc.id]);
                 return (
                   <div key={acc.id} className="nx-picker-slide">
                     <div
                       className="nx-picker-card"
-                      style={{
-                        background: acc.bg,
-                        "--shine-x": cardShine.x,
-                        "--shine-y": cardShine.y,
-                      }}
+                      style={{ background: acc.bg, "--shine-x": cardShine.x, "--shine-y": cardShine.y }}
                       onPointerMove={(e) => {
                         const rect = e.currentTarget.getBoundingClientRect();
                         const px = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
@@ -3194,15 +2599,11 @@ const HomeOverview = ({
               })}
             </div>
 
-            {/* 3 ACCIONES DE LA TARJETA: OCULTAR, CONGELAR, AJUSTES */}
             <div className="nx-picker-actions">
               <button
                 type="button"
                 className="nx-picker-action-btn"
-                onClick={() => {
-                  triggerHaptic();
-                  setIsAmountsHidden?.((prev) => !prev);
-                }}
+                onClick={() => { triggerHaptic(); setIsAmountsHidden?.((prev) => !prev); }}
               >
                 <span className="nx-picker-action-circle">
                   {isAmountsHidden ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -3234,9 +2635,7 @@ const HomeOverview = ({
                   setIsPickerSettingsOpen(true);
                 }}
               >
-                <span className="nx-picker-action-circle">
-                  <Settings size={18} />
-                </span>
+                <span className="nx-picker-action-circle"><Settings size={18} /></span>
                 <span className="nx-picker-action-lbl">Ajustes</span>
               </button>
             </div>
@@ -3247,11 +2646,7 @@ const HomeOverview = ({
             <div className="nx-picker-tx-box">
               {previewRecentTxs.length > 0 ? (
                 previewRecentTxs.map((tx) => (
-                  <WalletTxRow
-                    key={tx.id}
-                    transaction={tx}
-                    isAmountsHidden={isAmountsHidden}
-                  />
+                  <WalletTxRow key={tx.id} transaction={tx} isAmountsHidden={isAmountsHidden} />
                 ))
               ) : (
                 <p style={{ margin: 0, padding: "16px 0", textAlign: "center", fontSize: "12.5px", color: "#9CA3AF" }}>
@@ -3260,52 +2655,32 @@ const HomeOverview = ({
               )}
             </div>
 
-            {/* MÉTRICAS ESTILO WIDGET DEL HOME DE LA TARJETA */}
             <div style={{ fontSize: "12.5px", fontWeight: 500, color: "#9CA3AF", margin: "0 0 8px 4px" }}>
               Resumen de {capitalizedMonth.toLowerCase()} · {previewAccount.name}
             </div>
             <div className="nx-picker-metrics-grid">
               <div className="nx-picker-metric-card">
                 <span className="nx-picker-metric-lbl">Gasto este mes</span>
-                <strong
-                  className="nx-picker-metric-val privacy-sensitive"
-                  style={{ color: "#D93829" }}
-                >
+                <strong className="nx-picker-metric-val privacy-sensitive" style={{ color: "#D93829" }}>
                   {displayCompactMoney(previewMonthMetrics.expenses)}
                 </strong>
-                <span className="nx-picker-metric-sub" style={{ color: "#9CA3AF" }}>
-                  {previewAccount.name}
-                </span>
+                <span className="nx-picker-metric-sub" style={{ color: "#9CA3AF" }}>{previewAccount.name}</span>
               </div>
 
               <div className="nx-picker-metric-card">
                 <span className="nx-picker-metric-lbl">Ingresos este mes</span>
-                <strong
-                  className="nx-picker-metric-val privacy-sensitive"
-                  style={{ color: "#10B981" }}
-                >
+                <strong className="nx-picker-metric-val privacy-sensitive" style={{ color: "#10B981" }}>
                   {displayCompactMoney(previewMonthMetrics.income)}
                 </strong>
-                <span className="nx-picker-metric-sub" style={{ color: "#9CA3AF" }}>
-                  {capitalizedMonth}
-                </span>
+                <span className="nx-picker-metric-sub" style={{ color: "#9CA3AF" }}>{capitalizedMonth}</span>
               </div>
 
               <div className="nx-picker-metric-card is-wide">
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <span className="nx-picker-metric-lbl">Balance neto del mes</span>
-                  <strong className="nx-picker-metric-val privacy-sensitive">
-                    {displayMoney(previewMonthMetrics.net)}
-                  </strong>
+                  <strong className="nx-picker-metric-val privacy-sensitive">{displayMoney(previewMonthMetrics.net)}</strong>
                 </div>
-                <span
-                  style={{
-                    fontSize: "12px",
-                    fontWeight: 600,
-                    color: "#9CA3AF",
-                    whiteSpace: "nowrap",
-                  }}
-                >
+                <span style={{ fontSize: "12px", fontWeight: 600, color: "#9CA3AF", whiteSpace: "nowrap" }}>
                   {previewMonthMetrics.count} {previewMonthMetrics.count === 1 ? "operación" : "operaciones"}
                 </span>
               </div>
@@ -3332,16 +2707,14 @@ const HomeOverview = ({
         document.body,
       )}
 
-      {/* SUB-MODAL AJUSTES DE LA TARJETA CON SLIDER APILADO */}
+      {/* SUB-MODAL AJUSTES DE LA TARJETA */}
       {isPickerSettingsOpen && previewAccount && createPortal(
         <div className="sheet-layer" style={{ zIndex: 10040 }} onMouseDown={() => setIsPickerSettingsOpen(false)}>
           <section className="bottom-sheet" onMouseDown={(e) => e.stopPropagation()}>
             <div className="sheet-handle" />
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "28px" }}>
               <div>
-                <h2 style={{ fontSize: "20px", fontWeight: 700, margin: 0, letterSpacing: "-0.02em" }}>
-                  Ajustes de tarjeta
-                </h2>
+                <h2 style={{ fontSize: "20px", fontWeight: 700, margin: 0, letterSpacing: "-0.02em" }}>Ajustes de tarjeta</h2>
                 <span style={{ fontSize: "12.5px", color: "#9CA3AF" }}>
                   Desliza arriba o abajo para cambiar el color de {previewAccount.name}
                 </span>
@@ -3359,10 +2732,7 @@ const HomeOverview = ({
             <CardThemeStackSlider
               themes={HOME_CARD_THEMES}
               selectedThemeId={previewAccount.themeId}
-              account={{
-                ...previewAccount,
-                name: (editAccName || "").trim() || previewAccount.name,
-              }}
+              account={{ ...previewAccount, name: (editAccName || "").trim() || previewAccount.name }}
               balanceDisplay={displayMoney(previewAccount.balance)}
               isFrozen={Boolean(frozenMap[previewAccount.id])}
               onSelectTheme={(themeId) => updateAccountTheme(previewAccount.id, themeId)}
@@ -3381,23 +2751,14 @@ const HomeOverview = ({
               >
                 <label className="nx-label" style={{ display: "block", color: "#9CA3AF", marginBottom: "10px" }}>
                   Nombre de la tarjeta / cuenta
-                  <input
-                    value={editAccName}
-                    onChange={(e) => setEditAccName(e.target.value)}
-                    required
-                    style={{ marginTop: "6px" }}
-                  />
+                  <input value={editAccName} onChange={(e) => setEditAccName(e.target.value)} required style={{ marginTop: "6px" }} />
                 </label>
-                <button type="submit" className="nx-btn-dark" style={{ width: "100%" }}>
-                  Guardar nombre
-                </button>
+                <button type="submit" className="nx-btn-dark" style={{ width: "100%" }}>Guardar nombre</button>
               </form>
             </div>
 
             <div className="nx-settings-box">
-              <span className="nx-label" style={{ display: "block", color: "#9CA3AF", marginBottom: "10px" }}>
-                Red de pagos
-              </span>
+              <span className="nx-label" style={{ display: "block", color: "#9CA3AF", marginBottom: "10px" }}>Red de pagos</span>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                 {HOME_CARD_NETWORKS.map((net) => {
                   const active = previewAccount.net === net.id;
@@ -3458,10 +2819,7 @@ const HomeOverview = ({
                 onClick={() => {
                   triggerHaptic("error");
                   deleteActiveProfile?.()
-                    .then(() => {
-                      setIsPickerSettingsOpen(false);
-                      setIsPickerOpen(false);
-                    })
+                    .then(() => { setIsPickerSettingsOpen(false); setIsPickerOpen(false); })
                     .catch((err) => alert(err.message));
                 }}
                 className="nx-btn-soft"
@@ -3475,7 +2833,7 @@ const HomeOverview = ({
         document.body,
       )}
 
-      {/* MODAL NUEVA CUENTA COMPLETO */}
+      {/* MODAL NUEVA CUENTA */}
       {isNewAccountOpen && createPortal(
         <div className="sheet-layer" style={{ zIndex: 10030 }} onMouseDown={() => setIsNewAccountOpen(false)}>
           <section className="bottom-sheet" onMouseDown={(e) => e.stopPropagation()}>
@@ -3528,23 +2886,12 @@ const HomeOverview = ({
               >
                 <label className="nx-label" style={{ display: "block", color: "var(--text-mute)", marginBottom: "14px" }}>
                   Nombre de la cuenta
-                  <input
-                    required
-                    autoFocus
-                    value={newAccountName}
-                    onChange={(e) => setNewAccountName(e.target.value)}
-                    placeholder="Ej. Ahorro, Viajes, Trabajo..."
-                  />
+                  <input required autoFocus value={newAccountName} onChange={(e) => setNewAccountName(e.target.value)} placeholder="Ej. Ahorro, Viajes, Trabajo..." />
                 </label>
 
                 <label className="nx-label" style={{ display: "block", color: "var(--text-mute)", marginBottom: "16px" }}>
                   Fecha de creación
-                  <input
-                    type="date"
-                    value={newAccountDate}
-                    onChange={(e) => setNewAccountDate(e.target.value)}
-                    required
-                  />
+                  <input type="date" value={newAccountDate} onChange={(e) => setNewAccountDate(e.target.value)} required />
                 </label>
 
                 <span className="nx-label" style={{ display: "block", color: "var(--text-mute)", marginBottom: "8px" }}>
@@ -3605,9 +2952,7 @@ const HomeOverview = ({
                   ))}
                 </div>
 
-                {newAccountError && (
-                  <p style={{ color: "var(--danger-red)", fontSize: "12px", marginBottom: "10px" }}>{newAccountError}</p>
-                )}
+                {newAccountError && <p style={{ color: "var(--danger-red)", fontSize: "12px", marginBottom: "10px" }}>{newAccountError}</p>}
 
                 <button type="submit" className="nx-btn-dark" style={{ width: "100%" }}>
                   Crear cuenta <ArrowRight size={16} />
@@ -3644,9 +2989,7 @@ const HomeOverview = ({
                   Nombre para esta cuenta
                   <input required value={joinName} onChange={(e) => setJoinName(e.target.value)} placeholder="Ej. Gastos Casa" />
                 </label>
-                {newAccountError && (
-                  <p style={{ color: "var(--danger-red)", fontSize: "12px", marginBottom: "10px" }}>{newAccountError}</p>
-                )}
+                {newAccountError && <p style={{ color: "var(--danger-red)", fontSize: "12px", marginBottom: "10px" }}>{newAccountError}</p>}
                 <button type="submit" className="nx-btn-dark" style={{ width: "100%" }}>
                   Vincular cuenta <ArrowRight size={16} />
                 </button>
@@ -3659,11 +3002,7 @@ const HomeOverview = ({
 
       {/* MODAL DETALLE DEL MOVIMIENTO */}
       {selectedTx && createPortal(
-        <div
-          className="sheet-layer"
-          style={{ zIndex: 10050 }}
-          onMouseDown={() => setSelectedTx(null)}
-        >
+        <div className="sheet-layer" style={{ zIndex: 10050 }} onMouseDown={() => setSelectedTx(null)}>
           <section className="bottom-sheet" onMouseDown={(e) => e.stopPropagation()}>
             <div className="sheet-handle" />
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
@@ -3684,13 +3023,7 @@ const HomeOverview = ({
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", marginBottom: "18px" }}>
                     <div
                       className="nx-wtx-avatar"
-                      style={{
-                        width: "52px",
-                        height: "52px",
-                        backgroundColor: visuals?.bg || "#ECEEF2",
-                        color: "#FFFFFF",
-                        marginBottom: "10px",
-                      }}
+                      style={{ width: "52px", height: "52px", backgroundColor: visuals?.bg || "#ECEEF2", color: "#FFFFFF", marginBottom: "10px" }}
                     >
                       {React.isValidElement(IconComp)
                         ? React.cloneElement(IconComp, { size: 22, strokeWidth: 2.1 })
@@ -3702,17 +3035,9 @@ const HomeOverview = ({
                     <strong style={{ fontSize: "17px", fontWeight: 600 }}>{title}</strong>
                     <strong
                       className="privacy-sensitive"
-                      style={{
-                        fontSize: "28px",
-                        fontWeight: 700,
-                        marginTop: "6px",
-                        color: isExpense ? "#D93829" : "inherit",
-                        letterSpacing: "-0.02em",
-                      }}
+                      style={{ fontSize: "28px", fontWeight: 700, marginTop: "6px", color: isExpense ? "#D93829" : "inherit", letterSpacing: "-0.02em" }}
                     >
-                      {isAmountsHidden
-                        ? "€••••"
-                        : `${isExpense ? "- " : "+ "}${displayMoney(Math.abs(Number(selectedTx.amount) || 0))}`}
+                      {isAmountsHidden ? "€••••" : `${isExpense ? "- " : "+ "}${displayMoney(Math.abs(Number(selectedTx.amount) || 0))}`}
                     </strong>
                   </div>
 
@@ -3723,9 +3048,7 @@ const HomeOverview = ({
                     </div>
                     <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 14px", fontSize: "13.5px", borderTop: "1px solid #F1F3F5" }}>
                       <span style={{ color: "#9CA3AF" }}>Fecha</span>
-                      <span style={{ fontWeight: 500 }}>
-                        {selectedTx.time ? `${selectedTx.time} · ` : ""}{formatTxDateMeta(selectedTx.date)}
-                      </span>
+                      <span style={{ fontWeight: 500 }}>{selectedTx.time ? `${selectedTx.time} · ` : ""}{formatTxDateMeta(selectedTx.date)}</span>
                     </div>
                     {selectedTx.paymentMethod && (
                       <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 14px", fontSize: "13.5px", borderTop: "1px solid #F1F3F5" }}>
@@ -3744,22 +3067,13 @@ const HomeOverview = ({
                       type="button"
                       className="nx-btn-soft"
                       style={{ width: "100%", color: "var(--danger-red)", marginBottom: "8px" }}
-                      onClick={() => {
-                        triggerHaptic();
-                        deleteTransaction(selectedTx.id);
-                        setSelectedTx(null);
-                      }}
+                      onClick={() => { triggerHaptic(); deleteTransaction(selectedTx.id); setSelectedTx(null); }}
                     >
                       <Trash2 size={15} /> Eliminar movimiento
                     </button>
                   )}
 
-                  <button
-                    type="button"
-                    className="nx-btn-dark"
-                    style={{ width: "100%" }}
-                    onClick={() => setSelectedTx(null)}
-                  >
+                  <button type="button" className="nx-btn-dark" style={{ width: "100%" }} onClick={() => setSelectedTx(null)}>
                     Cerrar
                   </button>
                 </>
@@ -3769,7 +3083,6 @@ const HomeOverview = ({
         </div>,
         document.body,
       )}
-
     </div>
   );
 };
