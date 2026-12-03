@@ -28,7 +28,12 @@ import {
 import { startAppTour } from './AppTourOverlay';
 import { useFinance } from '../context/FinanceContext';
 import { getFromLocalStorage } from '../utils/localStorage';
-import { getPushNotificationsEnabled, setPushNotificationsEnabled } from '../utils/pushNotifications';
+import {
+  getPushNotificationsEnabled,
+  requestPushNotificationPermission,
+  setPushNotificationsEnabled,
+  showAppNotification,
+} from '../utils/pushNotifications';
 import { triggerHaptic } from '../utils/haptics';
 import { getSavedHomeBackground, HOME_BACKGROUNDS } from '../utils/homeBackgrounds';
 
@@ -1246,6 +1251,20 @@ const ProfileSwitcher = ({
   };
 
   const [notifications, setNotifications] = useState(() => getPushNotificationsEnabled(activeProfile.id));
+  const [notificationBusy, setNotificationBusy] = useState(false);
+  const [notificationError, setNotificationError] = useState('');
+
+  useEffect(() => {
+    setNotifications(getPushNotificationsEnabled(activeProfile.id));
+  }, [activeProfile.id]);
+
+  useEffect(() => {
+    const handleNotificationPreferenceChange = () => {
+      setNotifications(getPushNotificationsEnabled(activeProfile.id));
+    };
+    window.addEventListener('balance:push-notifications-changed', handleNotificationPreferenceChange);
+    return () => window.removeEventListener('balance:push-notifications-changed', handleNotificationPreferenceChange);
+  }, [activeProfile.id]);
   const [profileEditOpen, setProfileEditOpen] = useState(false);
   const customName = profileName || activeProfile?.name || 'Mi perfil';
   const [draftProfileName, setDraftProfileName] = useState(customName);
@@ -1626,17 +1645,55 @@ const ProfileSwitcher = ({
             type="button"
             role="switch"
             aria-checked={notifications}
+            aria-busy={notificationBusy}
+            disabled={notificationBusy}
             className={`rev-switch ${notifications ? 'on' : ''}`}
-            onClick={() => {
+            onClick={async () => {
               triggerHaptic();
               const next = !notifications;
-              setNotifications(next);
-              setPushNotificationsEnabled(activeProfile.id, next);
+              setNotificationBusy(true);
+              setNotificationError('');
+              try {
+                if (next) {
+                  const permission = await requestPushNotificationPermission();
+                  if (permission !== 'granted') {
+                    setNotifications(false);
+                    setPushNotificationsEnabled(activeProfile.id, false);
+                    setNotificationError(permission === 'denied'
+                      ? 'Activa las notificaciones desde los ajustes del navegador.'
+                      : 'No se pudieron activar las notificaciones.');
+                    return;
+                  }
+                  setPushNotificationsEnabled(activeProfile.id, true);
+                  setNotifications(true);
+                  await showAppNotification({
+                    title: 'Notificaciones activadas',
+                    body: 'Balance ya podrá avisarte de novedades importantes.',
+                    tag: 'balance-notifications-enabled',
+                  });
+                } else {
+                  setPushNotificationsEnabled(activeProfile.id, false);
+                  setNotifications(false);
+                }
+              } catch (error) {
+                setNotifications(false);
+                setPushNotificationsEnabled(activeProfile.id, false);
+                setNotificationError(error instanceof Error
+                  ? error.message
+                  : 'No se pudieron activar las notificaciones.');
+              } finally {
+                setNotificationBusy(false);
+              }
             }}
           >
             <span className="rev-switch-thumb" />
           </button>
         </div>
+        {notificationError && (
+          <p role="alert" style={{ margin: '-6px 16px 12px 56px', color: 'var(--danger-red)', fontSize: 12, lineHeight: 1.4 }}>
+            {notificationError}
+          </p>
+        )}
       </div>
 
       {/* SELECTOR VISUAL DE APARIENCIA (SISTEMA / CLARO / OSCURO) */}

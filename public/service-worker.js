@@ -94,7 +94,7 @@ self.addEventListener('push', (event) => {
       : {};
     await self.registration.showNotification(payload.title || 'Balance', {
       body: payload.body || 'Tienes una actualización financiera.',
-      icon: payload.icon || 'favicon.svg',
+      icon: payload.icon || '/favicon.svg',
       badge: payload.badge || '/favicon.svg',
       tag: payload.tag || 'balance-push',
       data: {

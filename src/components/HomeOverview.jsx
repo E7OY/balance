@@ -33,7 +33,7 @@ import {
   HOME_BG_EVENT,
 } from "../utils/homeBackgrounds";
 import { useElasticScroll } from "../hooks/useElasticScroll";
-import { getFromLocalStorage } from "../utils/localStorage";
+import { getFromLocalStorage, saveToLocalStorage } from "../utils/localStorage";
 import { triggerHaptic } from "../utils/haptics";
 import AppTourOverlay from "./AppTourOverlay";
 
@@ -165,6 +165,15 @@ const HOME_CARD_NETWORKS = [
 const WALLET_LEATHER_STORAGE_KEY = "balance-leather-wallet-color";
 const WALLET_STYLE_STORAGE_KEY = "balance-home-wallet-style";
 const REVOLUT_INTRO_SESSION_KEY = "balance-revolut-home-intro-seen";
+const homeWidgetsStorageKey = (profileId) => `finance:${profileId}:homeWidgets`;
+
+const getHomeWidgetVisibility = (profileId) => {
+  const saved = getFromLocalStorage(homeWidgetsStorageKey(profileId));
+  return {
+    expenses: saved?.expenses !== false,
+    income: saved?.income !== false,
+  };
+};
 
 const WALLET_LEATHER_THEMES = [
   {
@@ -1270,9 +1279,14 @@ const HOME_WALLET_CSS = `
   .nx-wtx-chevron { color: #9CA3AF; flex-shrink: 0; margin-left: 2px; }
 
   .nx-wh-widgets-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .nx-wh-widget { background: #FFFFFF; border: 1px solid #EAECEF; border-radius: 18px; padding: 16px; text-align: left; font-family: inherit; color: #111827; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; transition: background-color 0.14s ease, transform 0.12s ease; }
+  .nx-wh-widget { background: #FFFFFF; border: 1px solid #EAECEF; border-radius: 18px; padding: 16px; text-align: left; font-family: inherit; color: #111827; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; transition: background-color 0.14s ease, transform 0.12s ease; min-width: 0; }
   button.nx-wh-widget:active { transform: scale(0.985); background-color: #F9FAFB; }
   .dark .nx-wh-widget { background: #16171C; border-color: rgba(255, 255, 255, 0.09); color: #FFFFFF; }
+  .nx-summary-dots { display: flex; justify-content: center; align-items: center; gap: 7px; margin: 0 0 9px; }
+  .nx-summary-dot { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px; background: #C7CBD1; cursor: pointer; transition: width 0.18s ease, background-color 0.18s ease; }
+  .nx-summary-dot[aria-current="true"] { width: 18px; background: #111827; }
+  .dark .nx-summary-dot { background: rgba(255, 255, 255, 0.32); }
+  .dark .nx-summary-dot[aria-current="true"] { background: #FFFFFF; }
   .nx-wh-cat-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; background: transparent; border: 0; padding: 9px 0; cursor: pointer; color: inherit; font-family: inherit; }
   .nx-wh-cat-row + .nx-wh-cat-row { border-top: 1px solid #F1F3F5; }
   .dark .nx-wh-cat-row + .nx-wh-cat-row { border-top-color: rgba(255, 255, 255, 0.07); }
@@ -1328,6 +1342,7 @@ const HOME_WALLET_CSS = `
   .nx-more-popover {
     position: fixed;
     width: 254px;
+    max-height: min(80dvh, 560px);
     z-index: 10065;
     padding: 8px;
     box-sizing: border-box;
@@ -1347,8 +1362,47 @@ const HOME_WALLET_CSS = `
       inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
       inset 0 -1px 1px rgba(255, 255, 255, 0.38);
     animation: nxMoreLiquidIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    overflow: hidden;
+    overflow-y: auto;
     user-select: none;
+  }
+
+  .nx-more-section-label {
+    padding: 8px 16px 3px;
+    color: #6B7280;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .nx-more-widget-toggle {
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .nx-more-widget-toggle-mark {
+    width: 34px;
+    height: 20px;
+    border-radius: 999px;
+    background: rgba(107, 114, 128, 0.28);
+    padding: 2px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    transition: background-color 0.16s ease;
+  }
+  .nx-more-widget-toggle-mark::after {
+    content: "";
+    display: block;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    transform: translateX(0);
+    transition: transform 0.16s ease;
+  }
+  .nx-more-widget-toggle[aria-checked="true"] .nx-more-widget-toggle-mark {
+    background: #10B981;
+  }
+  .nx-more-widget-toggle[aria-checked="true"] .nx-more-widget-toggle-mark::after {
+    transform: translateX(14px);
   }
 
   .nx-more-popover.is-dark,
@@ -2040,6 +2094,41 @@ const HomeOverview = ({
   const [showAllTx, setShowAllTx] = useState(false);
   const [selectedTx, setSelectedTx] = useState(null);
   const [hoveredCat, setHoveredCat] = useState(null);
+  const [homeWidgetVisibility, setHomeWidgetVisibility] = useState(
+    () => getHomeWidgetVisibility(activeProfileId),
+  );
+  const [summarySlide, setSummarySlide] = useState("expenses");
+  const summaryTouchStartRef = useRef(null);
+
+  useEffect(() => {
+    setHomeWidgetVisibility(getHomeWidgetVisibility(activeProfileId));
+  }, [activeProfileId]);
+
+  const toggleHomeWidget = (widget) => {
+    triggerHaptic("light");
+    setHomeWidgetVisibility((current) => {
+      const next = { ...current, [widget]: !current[widget] };
+      saveToLocalStorage(homeWidgetsStorageKey(activeProfileId), next);
+      return next;
+    });
+  };
+
+  const handleSummaryTouchStart = (event) => {
+    const touch = event.touches[0];
+    summaryTouchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleSummaryTouchEnd = (event) => {
+    const start = summaryTouchStartRef.current;
+    summaryTouchStartRef.current = null;
+    if (!start) return;
+    const touch = event.changedTouches[0];
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    if (Math.abs(deltaX) < 35 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+    triggerHaptic("light");
+    setSummarySlide(deltaX < 0 ? "income" : "expenses");
+  };
 
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [previewAccountId, setPreviewAccountId] = useState(activeProfileId);
@@ -2397,6 +2486,24 @@ const HomeOverview = ({
     };
   }, [monthlyTransactions, filters.year, filters.month]);
 
+  const summaryMetric = summarySlide === "expenses"
+    ? {
+      label: "Gastos este mes",
+      total: totals.expenses,
+      diff: expenseDiff,
+      color: "#D93829",
+      chart: spendWidgetChart,
+      chartId: "nxWhSummarySpendFill",
+    }
+    : {
+      label: "Ingresos este mes",
+      total: totals.income,
+      diff: incomeDiff,
+      color: "#10B981",
+      chart: incomeWidgetChart,
+      chartId: "nxWhSummaryIncomeFill",
+    };
+
   const walletBalance = availableThisMonth;
 
   const formattedModernBalance = formatEuro(walletBalance, { minDecimals: 2, maxDecimals: 2 });
@@ -2585,6 +2692,30 @@ const HomeOverview = ({
               <span>Buscar</span>
             </button>
 
+            <div className="nx-more-sep" aria-hidden="true" />
+            <div className="nx-more-section-label">Widgets del inicio</div>
+            <button
+              type="button"
+              role="menuitemcheckbox"
+              aria-checked={homeWidgetVisibility.expenses}
+              className="nx-more-item nx-more-widget-toggle"
+              onClick={() => toggleHomeWidget("expenses")}
+            >
+              <span>Gastos este mes</span>
+              <span className="nx-more-widget-toggle-mark" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              role="menuitemcheckbox"
+              aria-checked={homeWidgetVisibility.income}
+              className="nx-more-item nx-more-widget-toggle"
+              onClick={() => toggleHomeWidget("income")}
+            >
+              <span>Ingresos este mes</span>
+              <span className="nx-more-widget-toggle-mark" aria-hidden="true" />
+            </button>
+
+            <div className="nx-more-sep" aria-hidden="true" />
             <button
               type="button"
               className="nx-more-item"
@@ -2985,8 +3116,12 @@ const HomeOverview = ({
           </div>
         )}
 
-        {/* DOS WIDGETS DEBAJO DE LA CARTERA: GASTOS E INGRESOS ESTE MES */}
-        <div className="nx-wh-top-duo nx-boot-top-duo">
+        {(homeWidgetVisibility.expenses || homeWidgetVisibility.income) && (
+        <div
+          className="nx-wh-top-duo nx-boot-top-duo"
+          style={{ gridTemplateColumns: homeWidgetVisibility.expenses && homeWidgetVisibility.income ? undefined : "1fr" }}
+        >
+          {homeWidgetVisibility.expenses && (
           <button
             type="button"
             className="nx-wh-mini-stat"
@@ -2996,7 +3131,7 @@ const HomeOverview = ({
             }}
           >
             <div>
-              <span className="nx-wh-mini-lbl">Gasto este mes</span>
+              <span className="nx-wh-mini-lbl">Gastos este mes</span>
               <strong className="nx-wh-mini-val privacy-sensitive">
                 {displayMoney(totals.expenses)}
               </strong>
@@ -3031,7 +3166,9 @@ const HomeOverview = ({
               />
             </svg>
           </button>
+          )}
 
+          {homeWidgetVisibility.income && (
           <button
             type="button"
             className="nx-wh-mini-stat"
@@ -3076,7 +3213,9 @@ const HomeOverview = ({
               />
             </svg>
           </button>
+          )}
         </div>
+        )}
 
         <div className="nx-boot-feed">
           <h2 className="nx-wh-section-heading">Movimientos</h2>
@@ -3146,7 +3285,7 @@ const HomeOverview = ({
             <button
               type="button"
               className="nx-wh-widget"
-              style={{ gridColumn: "1 / -1" }}
+              style={{ minHeight: "168px", order: 2 }}
               onClick={onOpenMovements}
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", width: "100%", gap: "12px" }}>
@@ -3185,11 +3324,75 @@ const HomeOverview = ({
 
             <div
               className="nx-wh-widget"
-              style={{ gridColumn: "1 / -1", cursor: "default", padding: "14px 16px 8px" }}
+              style={{ minHeight: "168px", padding: "14px 12px 10px", cursor: "default", order: 1 }}
+              onTouchStart={handleSummaryTouchStart}
+              onTouchEnd={handleSummaryTouchEnd}
+            >
+              <span style={{ fontSize: "11.5px", color: "#9CA3AF", fontWeight: 500, display: "block" }}>
+                {summaryMetric.label}
+              </span>
+              <strong className="privacy-sensitive" style={{ fontSize: "18px", fontWeight: 700, display: "block", marginTop: "3px", letterSpacing: "-0.03em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                {displayCompactMoney(summaryMetric.total)}
+              </strong>
+              <span
+                className="privacy-sensitive"
+                style={{
+                  fontSize: "11px",
+                  fontWeight: 600,
+                  display: "block",
+                  marginTop: "3px",
+                  color: (summarySlide === "income" ? summaryMetric.diff >= 0 : summaryMetric.diff < 0) ? "#10B981" : "#D93829",
+                }}
+              >
+                {summaryMetric.diff >= 0 ? "▲ " : "▼ "}
+                {displayCompactMoney(Math.abs(summaryMetric.diff))}
+              </span>
+              <svg
+                viewBox="0 0 140 46"
+                preserveAspectRatio="none"
+                style={{ width: "100%", height: "28px", marginTop: "7px", overflow: "visible" }}
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id={summaryMetric.chartId} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={summaryMetric.color} stopOpacity="0.18" />
+                    <stop offset="100%" stopColor={summaryMetric.color} stopOpacity="0.01" />
+                  </linearGradient>
+                </defs>
+                <path d={summaryMetric.chart.actualArea} fill={`url(#${summaryMetric.chartId})`} />
+                <path
+                  d={summaryMetric.chart.actualPath}
+                  fill="none"
+                  stroke={summaryMetric.color}
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <div className="nx-summary-dots" role="group" aria-label="Cambiar resumen mensual">
+                <button
+                  type="button"
+                  aria-label="Ver gastos"
+                  aria-current={summarySlide === "expenses"}
+                  className="nx-summary-dot"
+                  onClick={() => { triggerHaptic("light"); setSummarySlide("expenses"); }}
+                />
+                <button
+                  type="button"
+                  aria-label="Ver ingresos"
+                  aria-current={summarySlide === "income"}
+                  className="nx-summary-dot"
+                  onClick={() => { triggerHaptic("light"); setSummarySlide("income"); }}
+                />
+              </div>
+            </div>
+
+            <div
+              className="nx-wh-widget"
+              style={{ gridColumn: "1 / -1", cursor: "default", padding: "14px 16px 8px", order: 3 }}
               onMouseLeave={() => setHoveredCat(null)}
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", marginBottom: "6px" }}>
-                <span style={{ fontSize: "12.5px", color: "#9CA3AF", fontWeight: 500 }}>Por categoría</span>
+                <span style={{ fontSize: "12.5px", color: "#9CA3AF", fontWeight: 500 }}>Gastos por categoría</span>
                 <button
                   type="button"
                   onClick={onOpenLimits}

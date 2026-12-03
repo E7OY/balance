@@ -51,7 +51,7 @@ export const showAppNotification = async ({ title, body, tag, url = '/', action 
     tag,
     data: { url, action },
   };
-  const registration = await navigator.serviceWorker.getRegistration();
+  const registration = await navigator.serviceWorker.ready.catch(() => undefined);
   if (registration) {
     await registration.showNotification(title, options);
   } else {
