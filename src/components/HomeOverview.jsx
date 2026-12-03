@@ -15,6 +15,7 @@ import {
   Landmark,
   Menu,
   MoreHorizontal,
+  Palette,
   Plus,
   Search,
   Settings,
@@ -34,6 +35,7 @@ import {
 import { useElasticScroll } from "../hooks/useElasticScroll";
 import { getFromLocalStorage } from "../utils/localStorage";
 import { triggerHaptic } from "../utils/haptics";
+import AppTourOverlay from "./AppTourOverlay";
 
 const HOME_CARD_THEMES = [
   {
@@ -392,7 +394,7 @@ const VerticalCardNetworkMark = ({ net = "visa" }) => {
   );
 };
 
-/* CARRUSEL HORIZONTAL DE TARJETAS VERTICALES ESTILO REVOLUT (LIGHT & DARK MODE) */
+/* CARRUSEL HORIZONTAL DE TARJETAS VERTICALES ESTILO REVOLUT */
 const RevolutVerticalCardCarousel = ({
   themes,
   selectedThemeId,
@@ -511,24 +513,20 @@ const RevolutVerticalCardCarousel = ({
                 <div className="nx-rev-vcard-sheen" aria-hidden="true" />
                 {isFrozen && <div className="nx-frost-overlay" />}
 
-                {/* Nombre del titular en vertical (arriba izquierda) */}
                 <span className="nx-rev-vcard-holder">
                   {holderName}
                 </span>
 
-                {/* Chip metálico vertical centrado arriba */}
                 <div className="nx-rev-vcard-chip" aria-hidden="true">
                   <span className="nx-rev-vcard-chip-line h1" />
                   <span className="nx-rev-vcard-chip-line h2" />
                   <span className="nx-rev-vcard-chip-core" />
                 </div>
 
-                {/* Marca vertical arriba derecha */}
                 <span className="nx-rev-vcard-brand">
                   Wallet
                 </span>
 
-                {/* Red de pagos abajo izquierda */}
                 <div className="nx-rev-vcard-net">
                   <VerticalCardNetworkMark net={network} />
                 </div>
@@ -538,13 +536,11 @@ const RevolutVerticalCardCarousel = ({
         })}
       </div>
 
-      {/* Título y descripción centrados estilo Revolut */}
       <div className="nx-rev-meta">
         <strong className="nx-rev-meta-title">{currentTheme.label}</strong>
         <p className="nx-rev-meta-desc">{currentTheme.desc}</p>
       </div>
 
-      {/* Selector circular de acabados con anillo exterior en el activo */}
       <div ref={swatchesRef} className="nx-rev-swatches" role="radiogroup" aria-label="Acabados de tarjeta">
         {themes.map((t, idx) => {
           const active = idx === activeIdx;
@@ -713,11 +709,76 @@ const HOME_WALLET_CSS = `
   .nx-wallet-home.is-boot-anim .nx-boot-wallet {
     animation: nxBootWalletHeroIn 0.68s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--boot-offset, 0ms) + 70ms) backwards;
   }
+  .nx-wallet-home.is-boot-anim .nx-boot-top-duo {
+    animation: nxBootSectionUp 0.58s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--boot-offset, 0ms) + 125ms) backwards;
+  }
   .nx-wallet-home.is-boot-anim .nx-boot-feed {
-    animation: nxBootSectionUp 0.62s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--boot-offset, 0ms) + 170ms) backwards;
+    animation: nxBootSectionUp 0.62s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--boot-offset, 0ms) + 185ms) backwards;
   }
   .nx-wallet-home.is-boot-anim .nx-boot-widgets {
-    animation: nxBootSectionUp 0.66s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--boot-offset, 0ms) + 260ms) backwards;
+    animation: nxBootSectionUp 0.66s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--boot-offset, 0ms) + 265ms) backwards;
+  }
+
+  /* DOS WIDGETS DEBAJO DE LA CARTERA */
+  .nx-wh-top-duo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .nx-wh-mini-stat {
+    background: #FFFFFF;
+    border: 1px solid #EAECEF;
+    border-radius: 18px;
+    padding: 14px 15px 12px;
+    text-align: left;
+    font-family: inherit;
+    color: #111827;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+    transition: background-color 0.14s ease, transform 0.12s ease;
+  }
+  .nx-wh-mini-stat:active {
+    transform: scale(0.985);
+    background-color: #F9FAFB;
+  }
+  .dark .nx-wh-mini-stat {
+    background: #16171C;
+    border-color: rgba(255, 255, 255, 0.09);
+    color: #FFFFFF;
+  }
+  .dark .nx-wh-mini-stat:active {
+    background-color: rgba(255, 255, 255, 0.04);
+  }
+  .nx-wh-mini-lbl {
+    font-size: 12px;
+    font-weight: 500;
+    color: #9CA3AF;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nx-wh-mini-val {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    display: block;
+    margin-top: 5px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nx-wh-mini-delta {
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-block;
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
   }
 
   .nx-wallet-home {
@@ -781,7 +842,7 @@ const HOME_WALLET_CSS = `
     width: 100%;
     max-width: 340px;
     height: 212px;
-    margin: 0 auto 18px;
+    margin: 0 auto 16px;
     overflow: visible;
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -802,7 +863,7 @@ const HOME_WALLET_CSS = `
     border-radius: 26px;
     background: #FFFFFF;
     border: 1px solid #EAECEF;
-    margin: 0 auto 18px;
+    margin: 0 auto 16px;
     box-sizing: border-box;
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -1243,32 +1304,158 @@ const HOME_WALLET_CSS = `
   .nx-picker-select-btn:active { transform: scale(0.985); }
   .dark .nx-picker-select-btn { background: #FFFFFF; color: #090A0D; }
 
-  .nx-more-backdrop { position: fixed; inset: 0; z-index: 55; background: rgba(0, 0, 0, 0.18); }
-  .nx-more-popover { position: absolute; right: 0; bottom: calc(100% + 10px); width: 224px; z-index: 20; border-radius: 18px; background: rgba(24, 26, 33, 0.96); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 16px 40px rgba(15, 23, 42, 0.28); overflow: hidden; }
-  .nx-more-item { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; background: transparent; border: 0; color: #FFFFFF; font-family: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; transition: background-color 0.14s ease; }
-  .nx-more-item:active { background: rgba(255, 255, 255, 0.08); }
-  .nx-more-item + .nx-more-item { border-top: 1px solid rgba(255, 255, 255, 0.08); }
-  .nx-more-item.danger { color: #F87171; }
-  .dark .nx-more-popover { background: rgba(255, 255, 255, 0.97); border: 1px solid #EAECEF; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
-  .dark .nx-more-item { color: #111827; }
-  .dark .nx-more-item:active { background: #F3F4F6; }
-  .dark .nx-more-item + .nx-more-item { border-top: 1px solid #F1F3F5; }
-  .dark .nx-more-item.danger { color: #DC2626; }
+  /* =========================================================
+     MENÚ MÁS — LIQUID GLASS ESTILO iOS / APPLE CASH (EN PORTAL)
+     ========================================================= */
+  @keyframes nxMoreLiquidIn {
+    from {
+      opacity: 0;
+      transform: scale(0.84) translate3d(8px, 10px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translate3d(0, 0, 0);
+    }
+  }
+
+  .nx-more-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10060;
+    background: transparent;
+  }
+
+  .nx-more-popover {
+    position: fixed;
+    width: 254px;
+    z-index: 10065;
+    padding: 8px;
+    box-sizing: border-box;
+    border-radius: 30px;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.68) 0%,
+      rgba(232, 233, 240, 0.54) 100%
+    );
+    backdrop-filter: blur(42px) saturate(210%) brightness(1.04);
+    -webkit-backdrop-filter: blur(42px) saturate(210%) brightness(1.04);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow:
+      0 24px 56px rgba(0, 0, 0, 0.22),
+      0 4px 16px rgba(0, 0, 0, 0.08),
+      0 0 0 0.5px rgba(0, 0, 0, 0.06),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.38);
+    animation: nxMoreLiquidIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .nx-more-popover.is-dark,
+  .dark .nx-more-popover {
+    background: linear-gradient(
+      180deg,
+      rgba(54, 56, 66, 0.72) 0%,
+      rgba(28, 30, 38, 0.62) 100%
+    );
+    backdrop-filter: blur(42px) saturate(200%);
+    -webkit-backdrop-filter: blur(42px) saturate(200%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow:
+      0 26px 60px rgba(0, 0, 0, 0.58),
+      0 4px 16px rgba(0, 0, 0, 0.32),
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.3);
+  }
+
+  .nx-more-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 12px 16px;
+    border-radius: 999px;
+    background: transparent;
+    border: 0;
+    color: #0F1115;
+    font-family: inherit;
+    font-size: 15.5px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    text-align: left;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 0.14s ease, transform 0.1s ease;
+  }
+
+  .nx-more-item:hover,
+  .nx-more-item:focus-visible {
+    background: rgba(0, 0, 0, 0.11);
+    outline: none;
+  }
+
+  .nx-more-item:active {
+    background: rgba(0, 0, 0, 0.16);
+    transform: scale(0.985);
+  }
+
+  .nx-more-icon {
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: currentColor;
+  }
+
+  .nx-more-sep {
+    height: 1px;
+    background: rgba(0, 0, 0, 0.085);
+    margin: 6px 16px;
+  }
+
+  .nx-more-item.danger {
+    color: #D93829;
+  }
+  .nx-more-item.danger:hover {
+    background: rgba(217, 56, 41, 0.11);
+  }
+  .nx-more-item.danger:active {
+    background: rgba(217, 56, 41, 0.17);
+  }
+
+  .nx-more-popover.is-dark .nx-more-item,
+  .dark .nx-more-item {
+    color: #F9FAFB;
+  }
+  .nx-more-popover.is-dark .nx-more-item:hover,
+  .nx-more-popover.is-dark .nx-more-item:focus-visible,
+  .dark .nx-more-item:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .nx-more-popover.is-dark .nx-more-item:active,
+  .dark .nx-more-item:active {
+    background: rgba(255, 255, 255, 0.2);
+  }
+  .nx-more-popover.is-dark .nx-more-sep,
+  .dark .nx-more-sep {
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .nx-more-popover.is-dark .nx-more-item.danger,
+  .dark .nx-more-item.danger {
+    color: #F87171;
+  }
+  .nx-more-popover.is-dark .nx-more-item.danger:hover,
+  .dark .nx-more-item.danger:hover {
+    background: rgba(248, 113, 113, 0.15);
+  }
 
   .nx-leather-balance-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; z-index: 2; margin-bottom: 12px; margin-left: 6px; }
   .nx-leather-balance-row .nx-leather-balance-val { margin: 0; }
   .nx-leather-pct-badge { font-size: 11.5px; font-weight: 600; padding: 3px 7px; border-radius: 999px; line-height: 1.1; font-variant-numeric: tabular-nums; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   .nx-leather-pct-badge.up { color: #4ADE80; }
   .nx-leather-pct-badge.down { color: #F87171; }
-
-  .nx-wh-slider-widget { padding: 0; overflow: hidden; position: relative; cursor: default; }
-  .nx-wh-slider-track { display: flex; width: 100%; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-  .nx-wh-slider-track::-webkit-scrollbar { display: none; }
-  .nx-wh-slide { flex: 0 0 100%; width: 100%; scroll-snap-align: start; scroll-snap-stop: always; padding: 16px 16px 24px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; background: transparent; border: 0; text-align: left; color: inherit; font-family: inherit; cursor: pointer; }
-  .nx-wh-slide-dots { position: absolute; bottom: 8px; left: 0; right: 0; display: flex; justify-content: center; gap: 5px; z-index: 2; }
-  .nx-wh-slide-dot { width: 5px; height: 5px; border-radius: 999px; border: 0; padding: 0; background: rgba(156, 163, 175, 0.45); cursor: pointer; transition: width 0.2s ease, background-color 0.2s ease; }
-  .nx-wh-slide-dot.active { width: 13px; background: #111827; }
-  .dark .nx-wh-slide-dot.active { background: #FFFFFF; }
 
   /* =========================================================
      DESLIZADOR DE TARJETAS VERTICALES ESTILO REVOLUT (LIGHT & DARK)
@@ -1693,7 +1880,57 @@ const HomeOverview = ({
 
   const [, setBgConfig] = useState(() => getSavedHomeBackground());
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
+  const [morePopoverStyle, setMorePopoverStyle] = useState(null);
+  const [isDarkStage, setIsDarkStage] = useState(false);
   const [isQuickActionsOpen, setIsQuickActionsOpen] = useState(false);
+
+  const moreBtnRef = useRef(null);
+
+  const toggleMoreMenu = () => {
+    triggerHaptic();
+    if (isMoreMenuOpen) {
+      setIsMoreMenuOpen(false);
+      return;
+    }
+
+    const btnEl = moreBtnRef.current;
+    const darkActive = Boolean(
+      btnEl?.closest(".dark") || document.documentElement.classList.contains("dark") || document.body.classList.contains("dark"),
+    );
+    setIsDarkStage(darkActive);
+
+    if (btnEl) {
+      const rect = btnEl.getBoundingClientRect();
+      const rightOffset = Math.max(12, window.innerWidth - rect.right);
+      const openUpwards = rect.top > 310;
+
+      if (openUpwards) {
+        setMorePopoverStyle({
+          right: `${rightOffset}px`,
+          bottom: `${window.innerHeight - rect.top + 10}px`,
+          transformOrigin: "bottom right",
+        });
+      } else {
+        setMorePopoverStyle({
+          right: `${rightOffset}px`,
+          top: `${rect.bottom + 10}px`,
+          transformOrigin: "top right",
+        });
+      }
+    }
+    setIsMoreMenuOpen(true);
+  };
+
+  useEffect(() => {
+    if (!isMoreMenuOpen) return undefined;
+    const closeOnScrollOrResize = () => setIsMoreMenuOpen(false);
+    window.addEventListener("resize", closeOnScrollOrResize);
+    window.addEventListener("scroll", closeOnScrollOrResize, true);
+    return () => {
+      window.removeEventListener("resize", closeOnScrollOrResize);
+      window.removeEventListener("scroll", closeOnScrollOrResize, true);
+    };
+  }, [isMoreMenuOpen]);
 
   const [walletStyle, setWalletStyle] = useState(() => {
     try {
@@ -2082,9 +2319,6 @@ const HomeOverview = ({
     );
   }, [previewAccount, monthPrefix]);
 
-  const [metricSlide, setMetricSlide] = useState(0);
-  const metricSliderRef = useRef(null);
-
   const previousMonthTotals = useMemo(() => {
     const prevDate = new Date(filters.year, filters.month - 1, 1);
     const prevPrefix = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, "0")}`;
@@ -2310,7 +2544,6 @@ const HomeOverview = ({
       style={{
         position: "relative",
         transform: pullY ? `translate3d(0, ${pullY}px, 0)` : undefined,
-        zIndex: isMoreMenuOpen ? 60 : undefined,
       }}
       onTouchStart={onTouchStart}
       onTouchMove={(e) => onTouchMove(e, scrollContainerRef.current?.closest(".screen-content"))}
@@ -2330,8 +2563,102 @@ const HomeOverview = ({
         document.body,
       )}
 
+      {/* MENÚ MÁS EN PORTAL (SIEMPRE POR ENCIMA DE LA CARTERA Y CABECERA, CON LIQUID GLASS REAL) */}
       {isMoreMenuOpen && createPortal(
-        <div className="nx-more-backdrop" onClick={() => setIsMoreMenuOpen(false)} aria-hidden="true" />,
+        <>
+          <div
+            className="nx-more-backdrop"
+            onClick={() => setIsMoreMenuOpen(false)}
+            aria-hidden="true"
+          />
+          <div
+            className={`nx-more-popover ${isDarkStage ? "is-dark" : ""}`}
+            style={morePopoverStyle || { right: "18px", bottom: "180px" }}
+            role="menu"
+          >
+            <button
+              type="button"
+              className="nx-more-item"
+              onClick={() => { triggerHaptic(); setIsMoreMenuOpen(false); setShowSearch((prev) => !prev); }}
+            >
+              <span className="nx-more-icon"><Search size={20} strokeWidth={1.75} /></span>
+              <span>Buscar</span>
+            </button>
+
+            <button
+              type="button"
+              className="nx-more-item"
+              onClick={() => { triggerHaptic(); setIsMoreMenuOpen(false); onOpenMovements?.(); }}
+            >
+              <span className="nx-more-icon"><BarChart2 size={20} strokeWidth={1.75} /></span>
+              <span>Ver cuentas</span>
+            </button>
+
+            <div className="nx-more-sep" aria-hidden="true" />
+
+            <button
+              type="button"
+              className="nx-more-item"
+              onClick={() => { triggerHaptic(); setIsMoreMenuOpen(false); setIsWalletSlimBarOpen(true); }}
+            >
+              <span className="nx-more-icon">
+                {walletStyle === "modern" ? (
+                  <Sparkles size={20} strokeWidth={1.75} />
+                ) : (
+                  <Palette size={20} strokeWidth={1.75} />
+                )}
+              </span>
+              <span>Estilo de cartera</span>
+            </button>
+
+            <button
+              type="button"
+              className="nx-more-item"
+              onClick={() => { triggerHaptic(); setIsMoreMenuOpen(false); openAddAccountModal(); }}
+            >
+              <span className="nx-more-icon"><FolderPlus size={20} strokeWidth={1.75} /></span>
+              <span>Nueva cuenta</span>
+            </button>
+
+            <div className="nx-more-sep" aria-hidden="true" />
+
+            <button
+              type="button"
+              className="nx-more-item"
+              onClick={() => { triggerHaptic(); setIsMoreMenuOpen(false); exportPdf?.(); }}
+            >
+              <span className="nx-more-icon"><FileText size={20} strokeWidth={1.75} /></span>
+              <span>Extracto PDF</span>
+            </button>
+
+            <button
+              type="button"
+              className="nx-more-item"
+              onClick={() => { triggerHaptic(); setIsMoreMenuOpen(false); exportCsv?.(); }}
+            >
+              <span className="nx-more-icon"><ArrowLeftRight size={20} strokeWidth={1.75} /></span>
+              <span>Exportar CSV</span>
+            </button>
+
+            {profiles.length > 1 && (
+              <>
+                <div className="nx-more-sep" aria-hidden="true" />
+                <button
+                  type="button"
+                  className="nx-more-item danger"
+                  onClick={() => {
+                    triggerHaptic();
+                    setIsMoreMenuOpen(false);
+                    deleteActiveProfile?.().catch((err) => alert(err.message));
+                  }}
+                >
+                  <span className="nx-more-icon"><Trash2 size={20} strokeWidth={1.75} /></span>
+                  <span>Eliminar cuenta</span>
+                </button>
+              </>
+            )}
+          </div>
+        </>,
         document.body,
       )}
 
@@ -2608,86 +2935,6 @@ const HomeOverview = ({
 
         {isQuickActionsOpen && (
           <div className="nx-wh-actions is-open">
-            {isMoreMenuOpen && (
-              <div className="nx-more-popover" role="menu">
-                <button
-                  type="button"
-                  className="nx-more-item"
-                  onClick={() => { triggerHaptic(); setIsMoreMenuOpen(false); setShowSearch((prev) => !prev); }}
-                >
-                  <span>Buscar</span>
-                  <Search size={16} />
-                </button>
-                <button
-                  type="button"
-                  className="nx-more-item"
-                  onClick={() => { triggerHaptic(); setIsMoreMenuOpen(false); onOpenMovements?.(); }}
-                >
-                  <span>Ver cuentas</span>
-                  <BarChart2 size={16} />
-                </button>
-                <button
-                  type="button"
-                  className="nx-more-item"
-                  onClick={() => { triggerHaptic(); setIsMoreMenuOpen(false); setIsWalletSlimBarOpen(true); }}
-                >
-                  <span>Estilo de cartera</span>
-                  {walletStyle === "modern" ? (
-                    <Sparkles size={15} />
-                  ) : (
-                    <i
-                      style={{
-                        width: "15px",
-                        height: "15px",
-                        borderRadius: "50%",
-                        backgroundColor: activeLeatherTheme.swatch,
-                        border: "1.5px solid rgba(255,255,255,0.65)",
-                        display: "inline-block",
-                      }}
-                    />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  className="nx-more-item"
-                  onClick={() => { triggerHaptic(); setIsMoreMenuOpen(false); exportPdf?.(); }}
-                >
-                  <span>Extracto PDF</span>
-                  <FileText size={16} />
-                </button>
-                <button
-                  type="button"
-                  className="nx-more-item"
-                  onClick={() => { triggerHaptic(); setIsMoreMenuOpen(false); exportCsv?.(); }}
-                >
-                  <span>Exportar CSV</span>
-                  <ArrowLeftRight size={16} />
-                </button>
-                <button
-                  type="button"
-                  className="nx-more-item"
-                  onClick={() => { triggerHaptic(); setIsMoreMenuOpen(false); openAddAccountModal(); }}
-                >
-                  <span>Nueva cuenta</span>
-                  <FolderPlus size={16} />
-                </button>
-                {profiles.length > 1 && (
-                  <button
-                    type="button"
-                    className="nx-more-item danger"
-                    onClick={() => {
-                      triggerHaptic();
-                      setIsMoreMenuOpen(false);
-                      deleteActiveProfile?.().catch((err) => alert(err.message));
-                    }}
-                  >
-                    <span>Eliminar cuenta</span>
-                    <Trash2 size={16} />
-                  </button>
-                )}
-              </div>
-            )}
-
             <button
               type="button"
               className="nx-wh-action-btn"
@@ -2726,9 +2973,10 @@ const HomeOverview = ({
             </button>
 
             <button
+              ref={moreBtnRef}
               type="button"
               className="nx-wh-action-btn"
-              onClick={() => { triggerHaptic(); setIsMoreMenuOpen((prev) => !prev); }}
+              onClick={toggleMoreMenu}
               aria-expanded={isMoreMenuOpen}
             >
               <span className="nx-wh-action-icon"><MoreHorizontal size={18} strokeWidth={2.1} /></span>
@@ -2736,6 +2984,99 @@ const HomeOverview = ({
             </button>
           </div>
         )}
+
+        {/* DOS WIDGETS DEBAJO DE LA CARTERA: GASTOS E INGRESOS ESTE MES */}
+        <div className="nx-wh-top-duo nx-boot-top-duo">
+          <button
+            type="button"
+            className="nx-wh-mini-stat"
+            onClick={() => {
+              triggerHaptic("light");
+              onOpenMovements?.();
+            }}
+          >
+            <div>
+              <span className="nx-wh-mini-lbl">Gasto este mes</span>
+              <strong className="nx-wh-mini-val privacy-sensitive">
+                {displayMoney(totals.expenses)}
+              </strong>
+              <span
+                className="nx-wh-mini-delta privacy-sensitive"
+                style={{ color: expenseDiff >= 0 ? "#D93829" : "#10B981" }}
+              >
+                {expenseDiff >= 0 ? "▲ " : "▼ "}
+                {displayCompactMoney(Math.abs(expenseDiff))}
+              </span>
+            </div>
+
+            <svg
+              viewBox="0 0 140 46"
+              preserveAspectRatio="none"
+              style={{ width: "100%", height: "32px", marginTop: "8px", overflow: "visible" }}
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="nxWhTopSpendFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#D93829" stopOpacity="0.18" />
+                  <stop offset="100%" stopColor="#D93829" stopOpacity="0.01" />
+                </linearGradient>
+              </defs>
+              <path d={spendWidgetChart.actualArea} fill="url(#nxWhTopSpendFill)" />
+              <path
+                d={spendWidgetChart.actualPath}
+                fill="none"
+                stroke="#D93829"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            className="nx-wh-mini-stat"
+            onClick={() => {
+              triggerHaptic("light");
+              onOpenMovements?.();
+            }}
+          >
+            <div>
+              <span className="nx-wh-mini-lbl">Ingresos este mes</span>
+              <strong className="nx-wh-mini-val privacy-sensitive">
+                {displayMoney(totals.income)}
+              </strong>
+              <span
+                className="nx-wh-mini-delta privacy-sensitive"
+                style={{ color: incomeDiff >= 0 ? "#10B981" : "#D93829" }}
+              >
+                {incomeDiff >= 0 ? "▲ " : "▼ "}
+                {displayCompactMoney(Math.abs(incomeDiff))}
+              </span>
+            </div>
+
+            <svg
+              viewBox="0 0 140 46"
+              preserveAspectRatio="none"
+              style={{ width: "100%", height: "32px", marginTop: "8px", overflow: "visible" }}
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="nxWhTopIncomeFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#10B981" stopOpacity="0.2" />
+                  <stop offset="100%" stopColor="#10B981" stopOpacity="0.01" />
+                </linearGradient>
+              </defs>
+              <path d={incomeWidgetChart.actualArea} fill="url(#nxWhTopIncomeFill)" />
+              <path
+                d={incomeWidgetChart.actualPath}
+                fill="none"
+                stroke="#10B981"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+        </div>
 
         <div className="nx-boot-feed">
           <h2 className="nx-wh-section-heading">Movimientos</h2>
@@ -2802,128 +3143,41 @@ const HomeOverview = ({
           <h2 className="nx-wh-section-heading">Resumen</h2>
 
           <div className="nx-wh-widgets-grid">
-            <div className="nx-wh-widget nx-wh-slider-widget">
-              <div
-                ref={metricSliderRef}
-                className="nx-wh-slider-track"
-                onScroll={(e) => {
-                  const el = e.currentTarget;
-                  const idx = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
-                  if (idx !== metricSlide) setMetricSlide(idx);
-                }}
-              >
-                <button type="button" className="nx-wh-slide" onClick={onOpenMovements}>
-                  <div>
-                    <span style={{ fontSize: "12px", color: "#9CA3AF", fontWeight: 500, display: "block" }}>
-                      Gasto este mes
-                    </span>
-                    <strong className="privacy-sensitive" style={{ fontSize: "20px", fontWeight: 700, display: "block", marginTop: "6px", letterSpacing: "-0.02em" }}>
-                      {displayMoney(totals.expenses)}
-                    </strong>
-                    <span
-                      className="privacy-sensitive"
-                      style={{
-                        fontSize: "11.5px",
-                        fontWeight: 600,
-                        display: "inline-block",
-                        marginTop: "6px",
-                        color: expenseDiff >= 0 ? "#D93829" : "#10B981",
-                      }}
-                    >
-                      {expenseDiff >= 0 ? "▲ " : "▼ "}{displayCompactMoney(Math.abs(expenseDiff))}
-                    </span>
-                  </div>
+            <button
+              type="button"
+              className="nx-wh-widget"
+              style={{ gridColumn: "1 / -1" }}
+              onClick={onOpenMovements}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", width: "100%", gap: "12px" }}>
+                <div>
+                  <span style={{ fontSize: "12px", color: "#9CA3AF", fontWeight: 500, display: "block" }}>
+                    Patrimonio total
+                  </span>
+                  <strong className="privacy-sensitive" style={{ fontSize: "22px", fontWeight: 700, display: "block", marginTop: "5px", letterSpacing: "-0.02em" }}>
+                    {displayCompactMoney(totalWealth)}
+                  </strong>
+                </div>
 
-                  <svg viewBox="0 0 140 46" preserveAspectRatio="none" style={{ width: "100%", height: "38px", marginTop: "10px", overflow: "visible" }}>
-                    <defs>
-                      <linearGradient id="nxWhSpendFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#D93829" stopOpacity="0.18" />
-                        <stop offset="100%" stopColor="#D93829" stopOpacity="0.01" />
-                      </linearGradient>
-                    </defs>
-                    <path d={spendWidgetChart.actualArea} fill="url(#nxWhSpendFill)" />
-                    <path d={spendWidgetChart.actualPath} fill="none" stroke="#D93829" strokeWidth="2.2" strokeLinecap="round" />
-                  </svg>
-                </button>
-
-                <button type="button" className="nx-wh-slide" onClick={onOpenMovements}>
-                  <div>
-                    <span style={{ fontSize: "12px", color: "#9CA3AF", fontWeight: 500, display: "block" }}>
-                      Ingresos este mes
-                    </span>
-                    <strong className="privacy-sensitive" style={{ fontSize: "20px", fontWeight: 700, display: "block", marginTop: "6px", letterSpacing: "-0.02em" }}>
-                      {displayMoney(totals.income)}
-                    </strong>
-                    <span
-                      className="privacy-sensitive"
-                      style={{
-                        fontSize: "11.5px",
-                        fontWeight: 600,
-                        display: "inline-block",
-                        marginTop: "6px",
-                        color: incomeDiff >= 0 ? "#10B981" : "#D93829",
-                      }}
-                    >
-                      {incomeDiff >= 0 ? "▲ " : "▼ "}{displayCompactMoney(Math.abs(incomeDiff))}
-                    </span>
-                  </div>
-
-                  <svg viewBox="0 0 140 46" preserveAspectRatio="none" style={{ width: "100%", height: "38px", marginTop: "10px", overflow: "visible" }}>
-                    <defs>
-                      <linearGradient id="nxWhIncomeFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#10B981" stopOpacity="0.2" />
-                        <stop offset="100%" stopColor="#10B981" stopOpacity="0.01" />
-                      </linearGradient>
-                    </defs>
-                    <path d={incomeWidgetChart.actualArea} fill="url(#nxWhIncomeFill)" />
-                    <path d={incomeWidgetChart.actualPath} fill="none" stroke="#10B981" strokeWidth="2.2" strokeLinecap="round" />
-                  </svg>
-                </button>
-              </div>
-
-              <div className="nx-wh-slide-dots" aria-label="Cambiar entre gastos e ingresos">
-                {[0, 1].map((idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    className={`nx-wh-slide-dot ${metricSlide === idx ? "active" : ""}`}
-                    onClick={() => {
-                      triggerHaptic();
-                      setMetricSlide(idx);
-                      const el = metricSliderRef.current;
-                      if (el) el.scrollTo({ left: idx * el.clientWidth, behavior: "smooth" });
-                    }}
-                    aria-label={idx === 0 ? "Ver gastos" : "Ver ingresos"}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <button type="button" className="nx-wh-widget" onClick={onOpenMovements}>
-              <div>
-                <span style={{ fontSize: "12px", color: "#9CA3AF", fontWeight: 500, display: "block" }}>
-                  Patrimonio total
-                </span>
-                <strong className="privacy-sensitive" style={{ fontSize: "20px", fontWeight: 700, display: "block", marginTop: "6px", letterSpacing: "-0.02em" }}>
-                  {displayCompactMoney(totalWealth)}
-                </strong>
                 <span
                   className="privacy-sensitive"
                   style={{
-                    fontSize: "11.5px",
+                    fontSize: "12px",
                     fontWeight: 600,
-                    display: "inline-block",
-                    marginTop: "6px",
+                    padding: "4px 9px",
+                    borderRadius: "999px",
+                    background: allAccountsMonthlyDelta >= 0 ? "rgba(16, 185, 129, 0.12)" : "rgba(217, 56, 41, 0.12)",
                     color: allAccountsMonthlyDelta >= 0 ? "#10B981" : "#D93829",
                   }}
                 >
-                  {allAccountsMonthlyDelta >= 0 ? "▲ " : "▼ "}{displayCompactMoney(Math.abs(allAccountsMonthlyDelta))}
+                  {allAccountsMonthlyDelta >= 0 ? "▲ " : "▼ "}
+                  {displayCompactMoney(Math.abs(allAccountsMonthlyDelta))}
                 </span>
               </div>
 
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", marginTop: "14px" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", marginTop: "12px" }}>
                 <span style={{ fontSize: "12px", color: "#9CA3AF" }}>
-                  {accountsWithCards.length} {accountsWithCards.length === 1 ? "tarjeta" : "tarjetas"}
+                  {accountsWithCards.length} {accountsWithCards.length === 1 ? "tarjeta vinculada" : "tarjetas vinculadas"}
                 </span>
                 <ChevronRight size={14} style={{ color: "#9CA3AF" }} />
               </div>
@@ -3628,8 +3882,11 @@ const HomeOverview = ({
         </div>,
         document.body,
       )}
+      {/* GUÍA INTERACTIVA DE BIENVENIDA (Y REPETIBLE DESDE AJUSTES) */}
+      <AppTourOverlay bootDelayMs={didHaveSplash ? 1350 : 550} />
     </div>
   );
 };
+ 
 
 export default HomeOverview;

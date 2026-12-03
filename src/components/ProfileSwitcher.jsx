@@ -17,6 +17,7 @@ import {
   LogOut,
   Plus,
   Share2,
+  Sparkles,
   Trash2,
   Upload,
   User,
@@ -24,6 +25,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { startAppTour } from './AppTourOverlay';
 import { useFinance } from '../context/FinanceContext';
 import { getFromLocalStorage } from '../utils/localStorage';
 import { getPushNotificationsEnabled, setPushNotificationsEnabled } from '../utils/pushNotifications';
@@ -1563,6 +1565,23 @@ const ProfileSwitcher = ({
           <div className="rev-list-left">
             <span className="rev-list-icon"><Download size={19} strokeWidth={2} /></span>
             <span className="rev-list-label">Exportar y respaldo</span>
+          </div>
+          <ChevronRight size={16} style={{ color: '#9CA3AF' }} />
+        </button>
+
+        <button
+          type="button"
+          className="rev-list-row"
+          onClick={() => {
+            handleClosePage();
+            window.setTimeout(() => {
+              startAppTour();
+            }, 260);
+          }}
+        >
+          <div className="rev-list-left">
+            <span className="rev-list-icon"><Sparkles size={19} strokeWidth={2} /></span>
+            <span className="rev-list-label">Ver guía de inicio</span>
           </div>
           <ChevronRight size={16} style={{ color: '#9CA3AF' }} />
         </button>
