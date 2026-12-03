@@ -2427,7 +2427,7 @@ const HomeOverview = ({
               }}
               role="button"
               tabIndex={0}
-              aria-label="Toca para cambiar de tarjeta o mantén pulsado para personalizar la cartera"
+              aria-label="Toca para cambiar de tarjeta, mantén pulsado para personalizar"
             >
               <span className="nx-modern-wallet-title">Wallet</span>
 
