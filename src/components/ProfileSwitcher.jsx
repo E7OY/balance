@@ -260,6 +260,10 @@ const SETTINGS_REVOLUT_CSS = `
     letter-spacing: -0.01em;
     line-height: 1.25;
   }
+  .rev-amount-blurred {
+    filter: blur(5px);
+    transition: filter 0.2s ease;
+  }
   .rev-bento-sub {
     display: block;
     font-size: 12px;
@@ -1404,14 +1408,14 @@ const ProfileSwitcher = ({
 
   const formattedWealth = formatEuro(totalWealth);
   const wealthCommaIdx = formattedWealth.indexOf(',');
-  const wealthInt = isAmountsHidden
-    ? '€••••'
-    : (wealthCommaIdx === -1 ? formattedWealth : formattedWealth.slice(0, wealthCommaIdx));
-  const wealthDec = isAmountsHidden || wealthCommaIdx === -1
+  const wealthInt = wealthCommaIdx === -1
+    ? formattedWealth
+    : formattedWealth.slice(0, wealthCommaIdx);
+  const wealthDec = wealthCommaIdx === -1
     ? ''
     : formattedWealth.slice(wealthCommaIdx);
 
-  const displayMoney = (val) => (isAmountsHidden ? '€••••' : formatEuro(val));
+  const displayMoney = (val) => formatEuro(val);
 
   // eslint-disable-next-line no-unused-vars
   const currentBgName = bgConfig.customImage
@@ -1500,7 +1504,7 @@ const ProfileSwitcher = ({
 
           <div className="rev-wallet-pocket">
             <span className="rev-wallet-balance-label">Patrimonio total</span>
-            <strong className="rev-wallet-balance-val privacy-sensitive">
+            <strong className={`rev-wallet-balance-val privacy-sensitive ${isAmountsHidden ? 'rev-amount-blurred' : ''}`}>
               {wealthInt}
               {wealthDec && <span className="rev-wallet-balance-dec">{wealthDec}</span>}
             </strong>
@@ -1516,7 +1520,7 @@ const ProfileSwitcher = ({
         >
           <Layers size={21} strokeWidth={2} />
           <div>
-            <strong className="rev-bento-title privacy-sensitive">
+            <strong className={`rev-bento-title privacy-sensitive ${isAmountsHidden ? 'rev-amount-blurred' : ''}`}>
               {displayMoney(totalWealth)}
             </strong>
             <span className="rev-bento-sub">
