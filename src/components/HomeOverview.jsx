@@ -1925,7 +1925,6 @@ const HomeOverview = ({
       window.clearTimeout(leaveTimer);
       window.clearTimeout(doneTimer);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
