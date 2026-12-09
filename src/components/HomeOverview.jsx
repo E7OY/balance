@@ -28,10 +28,6 @@ import {
 } from "lucide-react";
 import { useFinance } from "../context/FinanceContext";
 import TransactionItem, { getCategoryVisuals } from "./TransactionItem";
-import {
-  getSavedHomeBackground,
-  HOME_BG_EVENT,
-} from "../utils/homeBackgrounds";
 import { useElasticScroll } from "../hooks/useElasticScroll";
 import { getFromLocalStorage, saveToLocalStorage } from "../utils/localStorage";
 import { triggerHaptic } from "../utils/haptics";
@@ -1932,7 +1928,6 @@ const HomeOverview = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const [, setBgConfig] = useState(() => getSavedHomeBackground());
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
   const [morePopoverStyle, setMorePopoverStyle] = useState(null);
   const [isDarkStage, setIsDarkStage] = useState(false);
@@ -2158,12 +2153,6 @@ const HomeOverview = ({
 
   const { pullY, isSnapping, onTouchStart, onTouchMove, onTouchEnd } =
     useElasticScroll(75, 0.35);
-
-  useEffect(() => {
-    const handleBgChanged = (e) => setBgConfig(e.detail || getSavedHomeBackground());
-    window.addEventListener(HOME_BG_EVENT, handleBgChanged);
-    return () => window.removeEventListener(HOME_BG_EVENT, handleBgChanged);
-  }, []);
 
   useEffect(() => {
     const settleDelay = didHaveSplash ? 1750 : 1250;

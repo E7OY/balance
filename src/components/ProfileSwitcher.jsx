@@ -35,7 +35,6 @@ import {
   showAppNotification,
 } from '../utils/pushNotifications';
 import { triggerHaptic } from '../utils/haptics';
-import { getSavedHomeBackground, HOME_BACKGROUNDS } from '../utils/homeBackgrounds';
 
 const APPEARANCE_MODE_KEY = 'balance-appearance-mode';
 
@@ -1273,8 +1272,6 @@ const ProfileSwitcher = ({
   const customName = profileName || activeProfile?.name || 'Mi perfil';
   const [draftProfileName, setDraftProfileName] = useState(customName);
 
-  const [bgConfig] = useState(() => getSavedHomeBackground());
-
   const [isSpacesSheetOpen, setIsSpacesSheetOpen] = useState(false);
   const [isSharePanelOpen, setIsSharePanelOpen] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
@@ -1416,11 +1413,6 @@ const ProfileSwitcher = ({
     : formattedWealth.slice(wealthCommaIdx);
 
   const displayMoney = (val) => formatEuro(val);
-
-  // eslint-disable-next-line no-unused-vars
-  const currentBgName = bgConfig.customImage
-    ? 'Foto propia'
-    : (HOME_BACKGROUNDS.find((b) => b.id === bgConfig.id)?.shortName || 'Índigo');
 
   const handleClosePage = () => {
     triggerHaptic();
