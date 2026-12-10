@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
-import { getCryptoCardPreviewStyle } from '../utils/cryptoCardPreview';
+import { normalizeCryptoThemeId } from '../utils/cryptoThemeIds';
 import TransactionItem from './TransactionItem';
 import { triggerHaptic } from '../utils/haptics';
 
@@ -97,7 +97,7 @@ const CARD_THEMES = [
   {
     id: 'crypto-bitcoin',
     label: 'Bitcoin',
-    bg: 'url("/btc_card.jpeg") center / cover no-repeat',
+    bg: 'url("/btc_card.jpeg") center 40% / cover no-repeat',
   },
   {
     id: 'crypto-ethereum',
@@ -578,12 +578,12 @@ const NX_ACCOUNTS_CSS = `
   .nx-frost-overlay {
     position: absolute;
     inset: 0;
-    background:
-      radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.42) 0%, transparent 45%),
-      radial-gradient(circle at 80% 30%, rgba(210, 235, 255, 0.36) 0%, transparent 50%),
-      linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, rgba(190, 225, 255, 0.16) 100%);
-    backdrop-filter: blur(6px) saturate(130%);
-    -webkit-backdrop-filter: blur(6px) saturate(130%);
+    background: url("/crystal.jpeg") center / cover no-repeat;
+    filter: grayscale(1) contrast(1.08);
+    opacity: 0.72;
+    mix-blend-mode: screen;
+    backdrop-filter: blur(2px) saturate(80%);
+    -webkit-backdrop-filter: blur(2px) saturate(80%);
     border-radius: 19px;
     pointer-events: none;
     z-index: 2;
@@ -763,7 +763,9 @@ const MovementsView = ({ onClose, onOpenLimits }) => {
       bitcoin: 'crypto-bitcoin',
       ethereum: 'crypto-ethereum',
     }[legacyStickerMap[p.id]];
-    const themeId = legacyTheme || themeMap[p.id] || CARD_THEMES[idx % CARD_THEMES.length].id;
+    const themeId = normalizeCryptoThemeId(
+      legacyTheme || themeMap[p.id] || CARD_THEMES[idx % CARD_THEMES.length].id,
+    );
     const themeObj = CARD_THEMES.find((t) => t.id === themeId) || CARD_THEMES[0];
     const rawDate = createdMap[p.id] || p.createdAt || getTodayIso();
     return {
@@ -1022,7 +1024,6 @@ const MovementsView = ({ onClose, onOpenLimits }) => {
                       onMouseLeave={isActive ? handleCardMouseLeave : undefined}
                       style={{
                         background: acc.theme.bg,
-                        ...getCryptoCardPreviewStyle(acc.theme.id),
                         transform: isActive && cardTilt.active
                           ? `rotateX(${cardTilt.rx}deg) rotateY(${cardTilt.ry}deg) scale3d(1.015, 1.015, 1)`
                           : 'none',

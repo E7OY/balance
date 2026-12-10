@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { getCryptoCardPreviewStyle } from '../utils/cryptoCardPreview';
+import { normalizeCryptoThemeId } from '../utils/cryptoThemeIds';
 import {
   ArrowRight,
   Bell,
@@ -958,7 +958,6 @@ const SharedCardsHero = ({ cards = [] }) => {
             className="rev-hero-card"
             style={{
               background: card.bg,
-              ...getCryptoCardPreviewStyle(card.themeId),
               zIndex: card.z,
               color: isLight ? '#0F172A' : '#FFFFFF',
               '--hx': card.hx,
@@ -1002,7 +1001,6 @@ const CloudSyncHero = ({ cards = [], isSynced = false }) => {
           width: '154px',
           height: '96px',
           background: left.bg,
-          ...getCryptoCardPreviewStyle(left.themeId),
           color: leftLight ? '#0F172A' : '#FFFFFF',
           zIndex: 2,
           '--hx': '-62px',
@@ -1029,7 +1027,6 @@ const CloudSyncHero = ({ cards = [], isSynced = false }) => {
           width: '154px',
           height: '96px',
           background: right.bg,
-          ...getCryptoCardPreviewStyle(right.themeId),
           color: rightLight ? '#0F172A' : '#FFFFFF',
           zIndex: 2,
           '--hx': '62px',
@@ -1081,7 +1078,6 @@ const AccountCardHero = ({ name = 'Mi perfil', primaryCard, backCard, accountsCo
           width: '198px',
           height: '110px',
           background: main.bg,
-          ...getCryptoCardPreviewStyle(main.themeId),
           color: isLight ? '#0F172A' : '#FFFFFF',
           zIndex: 2,
           '--hx': '0px',
@@ -1136,7 +1132,6 @@ const ExportStackHero = ({ primaryCard, txCount = 0 }) => {
           width: '156px',
           height: '98px',
           background: main.bg,
-          ...getCryptoCardPreviewStyle(main.themeId),
           color: isLight ? '#0F172A' : '#FFFFFF',
           zIndex: 2,
           '--hx': '-48px',
@@ -1345,7 +1340,7 @@ const ProfileSwitcher = ({
     'midnight-aurora': 'linear-gradient(135deg, #38BDF8 0%, #2563EB 52%, #1E1B4B 100%)',
     'sunset-amber': 'linear-gradient(135deg, #FDBA74 0%, #F97316 52%, #9A3412 100%)',
     bronze: 'linear-gradient(135deg, #D6A89A 0%, #936D62 55%, #4A352F 100%)',
-    'crypto-bitcoin': 'url("/btc_card.jpeg") center / cover no-repeat',
+    'crypto-bitcoin': 'url("/btc_card.jpeg") center 40% / cover no-repeat',
     'crypto-ethereum': 'url("/eth_card.jpeg") center / cover no-repeat',
     'crypto-dogecoin': 'url("/doge_card.jpeg") center / cover no-repeat',
   };
@@ -1428,7 +1423,9 @@ const ProfileSwitcher = ({
         bitcoin: 'crypto-bitcoin',
         ethereum: 'crypto-ethereum',
       }[savedStickers[p.id]];
-      const themeKey = legacyTheme || savedThemes[p.id] || themeKeys[origIdx % themeKeys.length];
+      const themeKey = normalizeCryptoThemeId(
+        legacyTheme || savedThemes[p.id] || themeKeys[origIdx % themeKeys.length],
+      );
       return {
         id: p.id,
         name: p.name,
@@ -1513,7 +1510,6 @@ const ProfileSwitcher = ({
                   className="rev-wallet-mini-card"
                   style={{
                     background: card.bg,
-                    ...getCryptoCardPreviewStyle(card.themeId),
                     '--ty': card.ty,
                     '--rot': card.rot,
                     '--delay': `${60 + idx * 140}ms`,

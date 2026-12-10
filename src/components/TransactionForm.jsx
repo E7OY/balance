@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { expenseCategories, incomeCategories } from '../utils/categories';
-import { getCryptoCardPreviewStyle } from '../utils/cryptoCardPreview';
+import { normalizeCryptoThemeId } from '../utils/cryptoThemeIds';
 import { getCategoryVisuals } from './TransactionItem';
 import { triggerHaptic } from '../utils/haptics';
 
@@ -34,7 +34,7 @@ const FORM_CARD_THEME_BGS = {
   'midnight-aurora': 'linear-gradient(135deg, #0F172A 0%, #1E3A8A 50%, #0EA5E9 100%)',
   'sunset-amber': 'linear-gradient(135deg, #F97316 0%, #C2410C 52%, #7C2D12 100%)',
   bronze: 'linear-gradient(145deg, #936D62 0%, #63473F 55%, #3E2C27 100%)',
-  'crypto-bitcoin': 'url("/btc_card.jpeg") center / cover no-repeat',
+  'crypto-bitcoin': 'url("/btc_card.jpeg") center 40% / cover no-repeat',
   'crypto-ethereum': 'url("/eth_card.jpeg") center / cover no-repeat',
   'crypto-dogecoin': 'url("/doge_card.jpeg") center / cover no-repeat',
 };
@@ -142,7 +142,6 @@ const MiniWalletArtwork = ({ selectedCard, backCard, isFrozen }) => (
           backCard && backCard.id !== selectedCard?.id
             ? backCard.bg
             : 'linear-gradient(145deg, #3F434C 0%, #23252A 100%)',
-        ...getCryptoCardPreviewStyle(backCard?.themeId),
       }}
     />
 
@@ -151,7 +150,6 @@ const MiniWalletArtwork = ({ selectedCard, backCard, isFrozen }) => (
       className="nx-mini-wallet-card front"
       style={{
         background: selectedCard?.bg || FORM_CARD_THEME_BGS.cobalt,
-        ...getCryptoCardPreviewStyle(selectedCard?.themeId),
       }}
     >
       {isFrozen && <div className="nx-mini-frost-layer" />}
@@ -786,9 +784,12 @@ const NX_FORM_CSS = `
   .nx-mini-frost-layer {
     position: absolute;
     inset: 0;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.42) 0%, rgba(190, 225, 255, 0.24) 100%);
-    backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
+    background: url("/crystal.jpeg") center / cover no-repeat;
+    filter: grayscale(1) contrast(1.08);
+    opacity: 0.5;
+    mix-blend-mode: screen;
+    backdrop-filter: blur(2px) saturate(80%);
+    -webkit-backdrop-filter: blur(2px) saturate(80%);
     z-index: 1;
     pointer-events: none;
   }
@@ -1224,7 +1225,9 @@ const TransactionForm = ({ transaction, defaultType = 'expense', onClose }) => {
         bitcoin: 'crypto-bitcoin',
         ethereum: 'crypto-ethereum',
       }[savedStickers[p.id]];
-      const themeKey = legacyTheme || savedThemes[p.id] || fallbackKey;
+      const themeKey = normalizeCryptoThemeId(
+        legacyTheme || savedThemes[p.id] || fallbackKey,
+      );
 
       return {
         ...p,
@@ -1797,10 +1800,7 @@ const TransactionForm = ({ transaction, defaultType = 'expense', onClose }) => {
                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
                               <div
                                 className="nx-account-swatch"
-                                style={{
-                                  background: acc.bg,
-                                  ...getCryptoCardPreviewStyle(acc.themeId),
-                                }}
+                                style={{ background: acc.bg }}
                               >
                                 <MiniCardNetworkBadge net={acc.net} small />
                               </div>

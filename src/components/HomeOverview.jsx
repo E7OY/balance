@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { getCryptoCardPreviewStyle } from "../utils/cryptoCardPreview";
+import { normalizeCryptoThemeId } from "../utils/cryptoThemeIds";
 import {
   ArrowLeft,
   ArrowLeftRight,
@@ -65,7 +65,7 @@ const HOME_CARD_THEMES = [
     swatch: "#F7931A",
     tier: "Edición Crypto",
     desc: "Una tarjeta especial de Bitcoin con su diseño naranja y el símbolo BTC.",
-    bg: 'url("/btc_card.jpeg") center / cover no-repeat',
+    bg: 'url("/btc_card.jpeg") center 40% / cover no-repeat',
   },
   {
     id: "crypto-ethereum",
@@ -2452,9 +2452,10 @@ const HomeOverview = ({
         if (!Number.isFinite(amt)) return acc;
         return tx.type === "Ingreso" ? acc + amt : tx.type === "Gasto" ? acc - amt : acc;
       }, 0);
-      const themeId = LEGACY_CRYPTO_CARD_THEMES[legacyStickers[p.id]]
+      const storedThemeId = LEGACY_CRYPTO_CARD_THEMES[legacyStickers[p.id]]
         || savedThemes[p.id]
         || themeKeys[idx % themeKeys.length];
+      const themeId = normalizeCryptoThemeId(storedThemeId);
 
       return {
         ...p,
@@ -3071,7 +3072,6 @@ const HomeOverview = ({
                       }}
                       style={{
                         background: card.bg,
-                        ...getCryptoCardPreviewStyle(card.themeId),
                         "--ty": card.ty,
                         "--rot": card.rot,
                         "--delay": `${delayMs}ms`,
@@ -3158,7 +3158,6 @@ const HomeOverview = ({
                     onClick={() => openPickerAt(card.id)}
                     style={{
                       background: card.bg,
-                      ...getCryptoCardPreviewStyle(card.themeId),
                       "--ty": `${idx * 13}px`,
                       "--card-delay": `${cardDelayMs}ms`,
                       zIndex: idx + 1,
@@ -3733,7 +3732,6 @@ const HomeOverview = ({
                       className="nx-picker-card"
                       style={{
                         background: acc.bg,
-                        ...getCryptoCardPreviewStyle(acc.themeId),
                       }}
                     >
                       {isFrozen && <div className="nx-frost-overlay" />}
