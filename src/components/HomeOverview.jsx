@@ -421,6 +421,32 @@ const RevolutVerticalCardCarousel = ({
   const holderName = ((account?.name || "TITULAR").trim() || "TITULAR").toUpperCase();
   const network = account?.net || "visa";
 
+  const updateTrackMotion = (track) => {
+    const viewportWidth = track.clientWidth;
+    if (!viewportWidth) return;
+    const center = track.scrollLeft + track.clientWidth / 2;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    Array.from(track.children).forEach((slide) => {
+      if (reduceMotion) {
+        slide.style.setProperty("--rev-rotation", "0deg");
+        slide.style.setProperty("--rev-depth", "0px");
+        slide.style.setProperty("--rev-scale", "1");
+        slide.style.opacity = "1";
+        slide.style.zIndex = "1";
+        return;
+      }
+      const slideCenter = slide.offsetLeft + slide.clientWidth / 2;
+      const relativePosition = (slideCenter - center) / (viewportWidth * 0.72);
+      const progress = Math.max(-1, Math.min(1, relativePosition));
+      const distance = Math.abs(progress);
+      slide.style.setProperty("--rev-rotation", `${(-progress * 170).toFixed(2)}deg`);
+      slide.style.setProperty("--rev-depth", `${(-distance * 34).toFixed(2)}px`);
+      slide.style.setProperty("--rev-scale", (1 - distance * 0.07).toFixed(3));
+      slide.style.opacity = String(1 - distance * 0.36);
+      slide.style.zIndex = String(Math.round((1 - distance) * 2));
+    });
+  };
+
   const scrollToThemeIndex = (idx, behavior = "smooth") => {
     const track = trackRef.current;
     if (!track) return;
@@ -429,6 +455,7 @@ const RevolutVerticalCardCarousel = ({
     const targetLeft = slide.offsetLeft - (track.clientWidth - slide.clientWidth) / 2;
     programmaticScrollRef.current = true;
     track.scrollTo({ left: targetLeft, behavior });
+    window.requestAnimationFrame(() => updateTrackMotion(track));
     window.clearTimeout(scrollIdleTimerRef.current);
     scrollIdleTimerRef.current = window.setTimeout(() => {
       programmaticScrollRef.current = false;
@@ -456,9 +483,10 @@ const RevolutVerticalCardCarousel = ({
   }, [activeIdx]);
 
   const handleTrackScroll = () => {
-    if (programmaticScrollRef.current) return;
     const track = trackRef.current;
     if (!track) return;
+    updateTrackMotion(track);
+    if (programmaticScrollRef.current) return;
 
     window.clearTimeout(scrollIdleTimerRef.current);
     scrollIdleTimerRef.current = window.setTimeout(() => {
@@ -515,25 +543,39 @@ const RevolutVerticalCardCarousel = ({
               aria-label={t.label}
             >
               <div className="nx-rev-vcard" style={{ background: t.bg }}>
-                <div className="nx-rev-vcard-sheen" aria-hidden="true" />
-                {isFrozen && <div className="nx-frost-overlay" />}
+                <div className="nx-rev-vcard-face">
+                  <div className="nx-rev-vcard-sheen" aria-hidden="true" />
+                  {isFrozen && <div className="nx-frost-overlay" />}
 
-                <span className="nx-rev-vcard-holder">
-                  {holderName}
-                </span>
+                  <span className="nx-rev-vcard-holder">
+                    {holderName}
+                  </span>
 
-                <div className="nx-rev-vcard-chip" aria-hidden="true">
-                  <span className="nx-rev-vcard-chip-line h1" />
-                  <span className="nx-rev-vcard-chip-line h2" />
-                  <span className="nx-rev-vcard-chip-core" />
+                  <div className="nx-rev-vcard-chip" aria-hidden="true">
+                    <span className="nx-rev-vcard-chip-line h1" />
+                    <span className="nx-rev-vcard-chip-line h2" />
+                    <span className="nx-rev-vcard-chip-core" />
+                  </div>
+
+                  <span className="nx-rev-vcard-brand">
+                    Wallet
+                  </span>
+
+                  <div className="nx-rev-vcard-net">
+                    <VerticalCardNetworkMark net={network} />
+                  </div>
                 </div>
 
-                <span className="nx-rev-vcard-brand">
-                  Wallet
-                </span>
-
-                <div className="nx-rev-vcard-net">
-                  <VerticalCardNetworkMark net={network} />
+                <div className="nx-rev-vcard-back" aria-hidden="true">
+                  <div className="nx-rev-vcard-back-stripe" />
+                  <div className="nx-rev-vcard-back-cvv">
+                    <span>CVV</span>
+                    <strong>•••</strong>
+                  </div>
+                  <div className="nx-rev-vcard-back-footer">
+                    <strong>Wallet</strong>
+                    <span>{holderName}</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -751,7 +793,7 @@ const HOME_WALLET_CSS = `
     background-color: #F9FAFB;
   }
   .dark .nx-wh-mini-stat {
-    background: #16171C;
+    background: #080808;
     border-color: rgba(255, 255, 255, 0.09);
     color: #FFFFFF;
   }
@@ -872,7 +914,7 @@ const HOME_WALLET_CSS = `
     box-sizing: border-box;
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .dark .nx-modern-wallet-outer { background: #16171C; border-color: rgba(255, 255, 255, 0.09); }
+  .dark .nx-modern-wallet-outer { background: #080808; border-color: rgba(255, 255, 255, 0.09); }
   .nx-modern-wallet-outer.is-pressing { transform: scale(0.978); }
   .nx-modern-wallet-outer.is-customizing { transform: scale(1.012); }
 
@@ -1083,7 +1125,7 @@ const HOME_WALLET_CSS = `
 
   .nx-picker-metrics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
   .nx-picker-metric-card { background: #FFFFFF; border: 1px solid #EAECEF; border-radius: 18px; padding: 13px 14px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
-  .dark .nx-picker-metric-card { background: #1B1E27; border-color: rgba(255, 255, 255, 0.09); }
+  .dark .nx-picker-metric-card { background: #101010; border-color: rgba(255, 255, 255, 0.09); }
   .nx-picker-metric-card.is-wide { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px; }
   .nx-picker-metric-lbl { font-size: 11.5px; font-weight: 500; color: #9CA3AF; display: block; }
   .nx-picker-metric-val { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
@@ -1245,7 +1287,7 @@ const HOME_WALLET_CSS = `
   .dark .nx-wh-action-btn { color: #FFFFFF; }
   .nx-wh-action-icon { width: 46px; height: 46px; border-radius: 999px; background: #FFFFFF; border: 1px solid #EAECEF; color: #111827; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform 0.12s ease, background-color 0.15s ease; }
   .nx-wh-action-btn:active:not(:disabled) .nx-wh-action-icon { transform: scale(0.93); background: #F3F4F6; }
-  .dark .nx-wh-action-icon { background: #16171C; border-color: rgba(255, 255, 255, 0.1); color: #FFFFFF; }
+  .dark .nx-wh-action-icon { background: #080808; border-color: rgba(255, 255, 255, 0.1); color: #FFFFFF; }
   .nx-wh-action-lbl { font-size: 11.5px; font-weight: 500; color: #6B7280; white-space: nowrap; }
   .dark .nx-wh-action-lbl { color: rgba(255, 255, 255, 0.72); }
 
@@ -1254,7 +1296,7 @@ const HOME_WALLET_CSS = `
   .nx-wh-month-label { font-size: 13.5px; font-weight: 500; color: #9CA3AF; margin: 0 0 10px 2px; text-transform: capitalize; }
   .dark .nx-wh-month-label { color: rgba(255, 255, 255, 0.52); }
   .nx-wh-tx-card { background: #FFFFFF; border-radius: 18px; margin-bottom: 18px; border: 1px solid #EAECEF; overflow: hidden; }
-  .dark .nx-wh-tx-card { background: #16171C; border-color: rgba(255, 255, 255, 0.09); }
+  .dark .nx-wh-tx-card { background: #080808; border-color: rgba(255, 255, 255, 0.09); }
 
   .nx-wtx-row { display: flex; align-items: center; gap: 12px; padding: 13px 14px; cursor: pointer; transition: background-color 0.14s ease; }
   .nx-wtx-row + .nx-wtx-row { border-top: 1px solid #F1F3F5; }
@@ -1277,7 +1319,7 @@ const HOME_WALLET_CSS = `
   .nx-wh-widgets-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .nx-wh-widget { background: #FFFFFF; border: 1px solid #EAECEF; border-radius: 18px; padding: 16px; text-align: left; font-family: inherit; color: #111827; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; transition: background-color 0.14s ease, transform 0.12s ease; min-width: 0; }
   button.nx-wh-widget:active { transform: scale(0.985); background-color: #F9FAFB; }
-  .dark .nx-wh-widget { background: #16171C; border-color: rgba(255, 255, 255, 0.09); color: #FFFFFF; }
+  .dark .nx-wh-widget { background: #080808; border-color: rgba(255, 255, 255, 0.09); color: #FFFFFF; }
   .nx-summary-dots { display: flex; justify-content: center; align-items: center; gap: 7px; margin: 0 0 9px; }
   .nx-summary-dot { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px; background: #C7CBD1; cursor: pointer; transition: width 0.18s ease, background-color 0.18s ease; }
   .nx-summary-dot[aria-current="true"] { width: 18px; background: #111827; }
@@ -1289,7 +1331,7 @@ const HOME_WALLET_CSS = `
 
   .nx-card-picker-backdrop { position: fixed; inset: 0; z-index: 10020; background: rgba(10, 12, 20, 0.46); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: flex-end; justify-content: center; }
   .nx-card-picker-sheet { width: 100%; max-width: 460px; max-height: 90dvh; overflow-y: auto; border-radius: 30px 30px 0 0; background: #FAFAFB; color: #111827; padding: 10px 18px calc(24px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -16px 44px rgba(0, 0, 0, 0.25); animation: nx-picker-up 0.28s cubic-bezier(0.32, 0.72, 0, 1); }
-  .dark .nx-card-picker-sheet { background: #13151C; color: #FFFFFF; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+  .dark .nx-card-picker-sheet { background: #080808; color: #FFFFFF; border-top: 1px solid rgba(255, 255, 255, 0.14); }
   @keyframes nx-picker-up { from { transform: translateY(100%); opacity: 0.7; } to { transform: translateY(0); opacity: 1; } }
   .nx-picker-grabber { width: 38px; height: 5px; border-radius: 999px; background: rgba(15, 23, 42, 0.18); margin: 0 auto 12px; }
   .dark .nx-picker-grabber { background: rgba(255, 255, 255, 0.25); }
@@ -1303,13 +1345,13 @@ const HOME_WALLET_CSS = `
   .nx-picker-action-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; background: transparent; border: 0; padding: 0; cursor: pointer; font-family: inherit; color: inherit; }
   .nx-picker-action-circle { width: 44px; height: 44px; border-radius: 999px; background: #FFFFFF; border: 1px solid #EAECEF; color: #111827; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.12s ease, background-color 0.15s ease; }
   .nx-picker-action-btn:active .nx-picker-action-circle { transform: scale(0.92); }
-  .dark .nx-picker-action-circle { background: #1B1E27; border-color: rgba(255, 255, 255, 0.12); color: #FFFFFF; }
+  .dark .nx-picker-action-circle { background: #101010; border-color: rgba(255, 255, 255, 0.12); color: #FFFFFF; }
   .nx-picker-action-circle.frozen { background: #38BDF8; border-color: #38BDF8; color: #0F172A; }
   .nx-picker-action-lbl { font-size: 11.5px; font-weight: 500; color: #6B7280; }
   .dark .nx-picker-action-lbl { color: rgba(255, 255, 255, 0.72); }
 
   .nx-picker-tx-box { background: #FFFFFF; border-radius: 18px; margin-bottom: 14px; border: 1px solid #EAECEF; overflow: hidden; }
-  .dark .nx-picker-tx-box { background: #1B1E27; border-color: rgba(255, 255, 255, 0.09); }
+  .dark .nx-picker-tx-box { background: #101010; border-color: rgba(255, 255, 255, 0.09); }
   .nx-picker-select-btn { width: 100%; height: 52px; border-radius: 999px; border: 0; background: #111827; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.12s ease, opacity 0.15s ease; }
   .nx-picker-select-btn:active { transform: scale(0.985); }
   .dark .nx-picker-select-btn { background: #FFFFFF; color: #090A0D; }
@@ -1532,6 +1574,8 @@ const HOME_WALLET_CSS = `
     display: flex;
     align-items: center;
     gap: 54px;
+    perspective: 900px;
+    perspective-origin: center;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
@@ -1554,16 +1598,27 @@ const HOME_WALLET_CSS = `
     scroll-snap-stop: always;
     cursor: pointer;
     outline: none;
-    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
-    transform: scale(0.93);
+    transform-style: preserve-3d;
+    transform:
+      translateZ(var(--rev-depth, -24px))
+      rotateY(var(--rev-rotation, 0deg))
+      scale(var(--rev-scale, 0.93));
+    transition: transform 0.08s linear;
     opacity: 0.62;
   }
   .nx-rev-showcase.is-compact .nx-rev-vslide {
     flex: 0 0 184px;
   }
   .nx-rev-vslide.is-active {
-    transform: scale(1);
+    --rev-depth: 0px;
+    --rev-rotation: 0deg;
+    --rev-scale: 1;
     opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nx-rev-vslide {
+      transition: none;
+    }
   }
 
   .nx-rev-vcard {
@@ -1575,7 +1630,7 @@ const HOME_WALLET_CSS = `
     box-shadow:
       0 20px 40px rgba(15, 23, 42, 0.18),
       inset 0 1px 1px rgba(255, 255, 255, 0.35);
-    overflow: hidden;
+    transform-style: preserve-3d;
     color: #FFFFFF;
     box-sizing: border-box;
   }
@@ -1587,6 +1642,67 @@ const HOME_WALLET_CSS = `
     box-shadow:
       0 22px 46px rgba(0, 0, 0, 0.68),
       inset 0 1px 1px rgba(255, 255, 255, 0.28);
+  }
+
+  .nx-rev-vcard-face,
+  .nx-rev-vcard-back {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    backface-visibility: hidden;
+  }
+  .nx-rev-vcard-face {
+    overflow: hidden;
+    transform: translateZ(1px);
+  }
+  .nx-rev-vcard-back {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    padding: 18px 16px;
+    box-sizing: border-box;
+    background: inherit;
+    transform: rotateY(180deg) translateZ(1px);
+  }
+  .nx-rev-vcard-back-stripe {
+    height: 42px;
+    margin: 34px -16px 0;
+    background: rgba(0, 0, 0, 0.64);
+  }
+  .nx-rev-vcard-back-cvv {
+    min-height: 34px;
+    padding: 0 10px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.82);
+    color: #252525;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+  .nx-rev-vcard-back-cvv strong {
+    font-size: 12px;
+    letter-spacing: 0.18em;
+  }
+  .nx-rev-vcard-back-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    color: rgba(255, 255, 255, 0.86);
+  }
+  .nx-rev-vcard-back-footer strong {
+    font-size: 15px;
+    letter-spacing: -0.02em;
+  }
+  .nx-rev-vcard-back-footer span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    opacity: 0.65;
   }
 
   .nx-rev-vcard-sheen {
@@ -1744,39 +1860,48 @@ const HOME_WALLET_CSS = `
   .nx-rev-swatches {
     display: flex;
     align-items: center;
-    gap: 14px;
+    justify-content: center;
+    gap: 10px;
     overflow-x: auto;
     scrollbar-width: none;
-    padding: 4px 12px 6px;
-    margin: 0 -8px 12px;
+    scroll-snap-type: x mandatory;
+    padding: 4px 8px 6px;
+    margin: 0 auto 12px;
   }
   .nx-rev-swatches::-webkit-scrollbar {
     display: none;
   }
 
   .nx-rev-swatch-ring {
-    width: 44px;
-    height: 44px;
+    width: 42px;
+    height: 42px;
     border-radius: 999px;
     padding: 3px;
-    border: 1.5px solid transparent;
+    border: 1px solid transparent;
     background: transparent;
     cursor: pointer;
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease;
+    scroll-snap-align: center;
+    transition: border-color 0.16s ease, transform 0.16s ease;
   }
   .nx-rev-swatch-ring:active {
-    transform: scale(0.92);
+    transform: scale(0.95);
+  }
+  .nx-rev-swatch-ring:focus-visible {
+    outline: 2px solid #111827;
+    outline-offset: 3px;
   }
   .nx-rev-swatch-ring.active {
     border-color: #111827;
-    transform: scale(1.06);
   }
   .dark .nx-rev-swatch-ring.active {
     border-color: rgba(255, 255, 255, 0.92);
+  }
+  .dark .nx-rev-swatch-ring:focus-visible {
+    outline-color: #FFFFFF;
   }
 
   .nx-rev-swatch-fill {
@@ -1784,9 +1909,7 @@ const HOME_WALLET_CSS = `
     height: 100%;
     border-radius: 999px;
     display: block;
-    box-shadow:
-      inset 0 1px 2px rgba(255, 255, 255, 0.25),
-      0 2px 6px rgba(15, 23, 42, 0.14);
+    border: 1px solid rgba(0, 0, 0, 0.1);
   }
 
   .nx-rev-tier-note {
@@ -1821,7 +1944,7 @@ const HOME_WALLET_CSS = `
     transform: scale(0.95);
   }
   .dark .nx-net-pill {
-    background-color: #1B1E27;
+    background-color: #101010;
     border-color: rgba(255, 255, 255, 0.1);
     color: rgba(255, 255, 255, 0.85);
   }
@@ -1869,7 +1992,7 @@ const HOME_WALLET_CSS = `
     margin-bottom: 14px;
   }
   .dark .nx-settings-box {
-    background: #14161D;
+    background: #080808;
     border-color: rgba(255, 255, 255, 0.09);
   }
 `;

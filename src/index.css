@@ -18,7 +18,7 @@
 
   /* Core Color Tokens */
   --canvas-dark: #000000;
-  --surface-elevated: #141416;
+  --surface-elevated: #0A0A0A;
   --on-dark: #FFFFFF;
   --on-dark-mute: rgba(255, 255, 255, 0.62);
 
@@ -61,7 +61,7 @@
 .dark, .stage.dark {
   --bg-page: var(--canvas-dark);
   --bg-card: var(--surface-elevated);
-  --bg-card-alt: #1C1C1F;
+  --bg-card-alt: #101010;
   --text-main: var(--on-dark);
   --text-mute: var(--on-dark-mute);
   --border-hairline: rgba(255, 255, 255, 0.1);
