@@ -430,6 +430,7 @@ const RevolutVerticalCardCarousel = ({
       if (reduceMotion) {
         slide.style.setProperty("--rev-rotation", "0deg");
         slide.style.setProperty("--rev-depth", "0px");
+        slide.style.setProperty("--rev-shift-x", "0px");
         slide.style.setProperty("--rev-scale", "1");
         slide.style.opacity = "1";
         slide.style.zIndex = "1";
@@ -441,6 +442,7 @@ const RevolutVerticalCardCarousel = ({
       const distance = Math.abs(progress);
       slide.style.setProperty("--rev-rotation", `${(-progress * 170).toFixed(2)}deg`);
       slide.style.setProperty("--rev-depth", `${(-distance * 34).toFixed(2)}px`);
+      slide.style.setProperty("--rev-shift-x", `${(-progress * 28).toFixed(2)}px`);
       slide.style.setProperty("--rev-scale", (1 - distance * 0.07).toFixed(3));
       slide.style.opacity = String(1 - distance * 0.36);
       slide.style.zIndex = String(Math.round((1 - distance) * 2));
@@ -544,7 +546,6 @@ const RevolutVerticalCardCarousel = ({
             >
               <div className="nx-rev-vcard" style={{ background: t.bg }}>
                 <div className="nx-rev-vcard-face">
-                  <div className="nx-rev-vcard-sheen" aria-hidden="true" />
                   {isFrozen && <div className="nx-frost-overlay" />}
 
                   <span className="nx-rev-vcard-holder">
@@ -1087,40 +1088,44 @@ const HOME_WALLET_CSS = `
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background:
-      radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.44) 0%, transparent 45%),
-      radial-gradient(circle at 80% 30%, rgba(210, 235, 255, 0.38) 0%, transparent 50%),
-      linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, rgba(190, 225, 255, 0.18) 100%);
-    backdrop-filter: blur(6px) saturate(130%);
-    -webkit-backdrop-filter: blur(6px) saturate(130%);
+    background: url("/crystal.jpeg") center / cover no-repeat;
+    filter: grayscale(1) contrast(1.08);
+    opacity: 0.72;
+    mix-blend-mode: screen;
+    backdrop-filter: blur(2px) saturate(80%);
+    -webkit-backdrop-filter: blur(2px) saturate(80%);
     pointer-events: none;
     z-index: 2;
+    animation: nxCardFreezeReveal 0.32s ease-out both;
+  }
+  @keyframes nxCardFreezeReveal {
+    from { opacity: 0; transform: scale(1.025); }
+    to { opacity: 0.72; transform: scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nx-frost-overlay {
+      animation: none;
+    }
   }
 
-  @keyframes nxCardSheenSweep {
-    0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
-    25% { opacity: 0.7; }
-    65% { opacity: 0.35; }
-    100% { transform: translateX(220%) skewX(-22deg); opacity: 0; }
-  }
-  .nx-picker-card-shine {
+  .nx-modern-mini-card::before,
+  .nx-leather-fan-card::before,
+  .nx-picker-card::before,
+  .nx-rev-vcard-face::before,
+  .nx-rev-vcard-back::before {
+    content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: radial-gradient(260px circle at var(--shine-x, 75%) var(--shine-y, 20%), rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08) 42%, transparent 72%);
-    mix-blend-mode: screen;
+    background: transparent 1px 2px, rgba(0, 0, 0, 0.05) 2px 3px, transparent 3px 4px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.14);
+    opacity: 0.5;
     pointer-events: none;
-    z-index: 2;
+    z-index: 1;
   }
-  .nx-picker-card-sweep {
-    position: absolute;
-    top: -30%;
-    bottom: -30%;
-    width: 48%;
-    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.06) 35%, rgba(255, 255, 255, 0.26) 50%, rgba(255, 255, 255, 0.06) 65%, transparent 100%);
-    pointer-events: none;
-    z-index: 2;
-    animation: nxCardSheenSweep 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  .nx-rev-vcard-back > * {
+    position: relative;
+    z-index: 1;
   }
 
   .nx-picker-metrics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
@@ -1567,13 +1572,13 @@ const HOME_WALLET_CSS = `
   .nx-rev-showcase {
     width: 100%;
     user-select: none;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
   }
 
   .nx-rev-vtrack {
     display: flex;
     align-items: center;
-    gap: 54px;
+    gap: 30px;
     perspective: 900px;
     perspective-origin: center;
     overflow-x: auto;
@@ -1582,32 +1587,35 @@ const HOME_WALLET_CSS = `
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     margin: 0 -20px;
-    padding: 8px calc(50% - 103px) 18px;
+    padding: 8px calc(50% - 86px) 14px;
   }
   .nx-rev-vtrack::-webkit-scrollbar {
     display: none;
   }
   .nx-rev-showcase.is-compact .nx-rev-vtrack {
-    gap: 46px;
-    padding: 4px calc(50% - 92px) 14px;
+    gap: 20px;
+    padding: 4px calc(50% - 86px) 12px;
   }
 
   .nx-rev-vslide {
-    flex: 0 0 206px;
+    flex: 0 0 212px;
     scroll-snap-align: center;
     scroll-snap-stop: always;
     cursor: pointer;
     outline: none;
     transform-style: preserve-3d;
     transform:
-      translateZ(var(--rev-depth, -24px))
+      translate3d(var(--rev-shift-x, 0px), 0, var(--rev-depth, -24px))
       rotateY(var(--rev-rotation, 0deg))
       scale(var(--rev-scale, 0.93));
     transition: transform 0.08s linear;
     opacity: 0.62;
   }
-  .nx-rev-showcase.is-compact .nx-rev-vslide {
-    flex: 0 0 184px;
+  .nx-rev-vslide + .nx-rev-vslide {
+    margin-left: -22px;
+  }
+  .nx-rev-showcase.is-compact .nx-rev-vslide + .nx-rev-vslide {
+    margin-left: -28px;
   }
   .nx-rev-vslide.is-active {
     --rev-depth: 0px;
@@ -1624,8 +1632,8 @@ const HOME_WALLET_CSS = `
   .nx-rev-vcard {
     position: relative;
     width: 100%;
-    height: 322px;
-    border-radius: 18px;
+    height: 336px;
+    border-radius: 16px;
     border: 1.5px solid rgba(255, 255, 255, 0.42);
     box-shadow:
       0 20px 40px rgba(15, 23, 42, 0.18),
@@ -1635,7 +1643,7 @@ const HOME_WALLET_CSS = `
     box-sizing: border-box;
   }
   .nx-rev-showcase.is-compact .nx-rev-vcard {
-    height: 286px;
+    height: 336px;
   }
   .dark .nx-rev-vcard {
     border-color: rgba(255, 255, 255, 0.35);
@@ -1703,20 +1711,6 @@ const HOME_WALLET_CSS = `
     font-size: 9px;
     letter-spacing: 0.14em;
     opacity: 0.65;
-  }
-
-  .nx-rev-vcard-sheen {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      128deg,
-      rgba(255, 255, 255, 0.2) 0%,
-      rgba(255, 255, 255, 0.03) 38%,
-      transparent 55%,
-      rgba(255, 255, 255, 0.08) 100%
-    );
-    pointer-events: none;
-    z-index: 1;
   }
 
   .nx-rev-vcard-holder {
@@ -1830,8 +1824,8 @@ const HOME_WALLET_CSS = `
 
   .nx-rev-meta {
     text-align: center;
-    padding: 6px 12px 0;
-    margin-bottom: 18px;
+    padding: 4px 12px 0;
+    margin-bottom: 14px;
   }
   .nx-rev-meta-title {
     display: block;
@@ -1860,12 +1854,15 @@ const HOME_WALLET_CSS = `
   .nx-rev-swatches {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 10px;
+    justify-content: flex-start;
+    gap: 12px;
     overflow-x: auto;
     scrollbar-width: none;
     scroll-snap-type: x mandatory;
-    padding: 4px 8px 6px;
+    width: 100%;
+    max-width: 258px;
+    box-sizing: border-box;
+    padding: 4px 0 6px;
     margin: 0 auto 12px;
   }
   .nx-rev-swatches::-webkit-scrollbar {
@@ -2249,7 +2246,6 @@ const HomeOverview = ({
 
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [previewAccountId, setPreviewAccountId] = useState(activeProfileId);
-  const [cardShine, setCardShine] = useState({ x: "75%", y: "20%" });
   const [frozenMap, setFrozenMap] = useState(() => {
     try { return JSON.parse(localStorage.getItem("balance-frozen-accounts") || "{}") || {}; } catch { return {}; }
   });
@@ -2421,7 +2417,6 @@ const HomeOverview = ({
     triggerHaptic();
     const targetId = profileId || activeProfileId;
     setPreviewAccountId(targetId);
-    setCardShine({ x: "75%", y: "20%" });
     setIsPickerOpen(true);
     window.requestAnimationFrame(() => {
       const el = pickerCarouselRef.current;
@@ -3667,17 +3662,8 @@ const HomeOverview = ({
                   <div key={acc.id} className="nx-picker-slide">
                     <div
                       className="nx-picker-card"
-                      style={{ background: acc.bg, "--shine-x": cardShine.x, "--shine-y": cardShine.y }}
-                      onPointerMove={(e) => {
-                        const rect = e.currentTarget.getBoundingClientRect();
-                        const px = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-                        const py = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
-                        setCardShine({ x: `${px.toFixed(0)}%`, y: `${py.toFixed(0)}%` });
-                      }}
-                      onPointerLeave={() => setCardShine({ x: "75%", y: "20%" })}
+                      style={{ background: acc.bg }}
                     >
-                      <div className="nx-picker-card-sweep" aria-hidden="true" />
-                      <div className="nx-picker-card-shine" aria-hidden="true" />
                       {isFrozen && <div className="nx-frost-overlay" />}
 
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", position: "relative", zIndex: 3 }}>
