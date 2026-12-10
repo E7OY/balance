@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
+import { getCryptoCardPreviewStyle } from '../utils/cryptoCardPreview';
 import TransactionItem from './TransactionItem';
 import { triggerHaptic } from '../utils/haptics';
 
@@ -92,6 +93,21 @@ const CARD_THEMES = [
     id: 'bronze',
     label: 'Bronce',
     bg: 'linear-gradient(145deg, #936D62 0%, #63473F 55%, #3E2C27 100%)',
+  },
+  {
+    id: 'crypto-bitcoin',
+    label: 'Bitcoin',
+    bg: 'url("/btc_card.jpeg") center / cover no-repeat',
+  },
+  {
+    id: 'crypto-ethereum',
+    label: 'Ethereum',
+    bg: 'url("/eth_card.jpeg") center / cover no-repeat',
+  },
+  {
+    id: 'crypto-dogecoin',
+    label: 'Dogecoin',
+    bg: 'url("/doge_card.jpeg") center / cover no-repeat',
   },
 ];
 
@@ -639,6 +655,7 @@ const MovementsView = ({ onClose, onOpenLimits }) => {
 
   const [frozenMap, setFrozenMap] = useState(() => readMapStorage('balance-frozen-accounts'));
   const [themeMap, setThemeMap] = useState(() => readMapStorage('balance-account-themes'));
+  const [legacyStickerMap, setLegacyStickerMap] = useState(() => readMapStorage('balance-account-stickers'));
   const [networkMap, setNetworkMap] = useState(() => readMapStorage('balance-account-networks'));
   const [createdMap, setCreatedMap] = useState(() => readMapStorage('balance-account-created-dates'));
 
@@ -742,7 +759,11 @@ const MovementsView = ({ onClose, onOpenLimits }) => {
       const amt = Number(tx.amount) || 0;
       return tx.type === 'Ingreso' ? acc + amt : tx.type === 'Gasto' ? acc - amt : acc;
     }, 0);
-    const themeId = themeMap[p.id] || CARD_THEMES[idx % CARD_THEMES.length].id;
+    const legacyTheme = {
+      bitcoin: 'crypto-bitcoin',
+      ethereum: 'crypto-ethereum',
+    }[legacyStickerMap[p.id]];
+    const themeId = legacyTheme || themeMap[p.id] || CARD_THEMES[idx % CARD_THEMES.length].id;
     const themeObj = CARD_THEMES.find((t) => t.id === themeId) || CARD_THEMES[0];
     const rawDate = createdMap[p.id] || p.createdAt || getTodayIso();
     return {
@@ -755,7 +776,7 @@ const MovementsView = ({ onClose, onOpenLimits }) => {
       isShared: p.id.includes('___'),
       theme: themeObj,
     };
-  }), [profiles, getTransactionsForProfile, themeMap, frozenMap, networkMap, createdMap]);
+  }), [profiles, getTransactionsForProfile, themeMap, legacyStickerMap, frozenMap, networkMap, createdMap]);
 
   const activeAccountIndex = Math.max(0, accountsData.findIndex((a) => a.id === activeProfileId));
   const activeAccount = accountsData[activeAccountIndex] || accountsData[0];
@@ -829,6 +850,12 @@ const MovementsView = ({ onClose, onOpenLimits }) => {
     const next = { ...themeMap, [profileId]: themeId };
     setThemeMap(next);
     writeMapStorage('balance-account-themes', next);
+    if (legacyStickerMap[profileId]) {
+      const nextLegacyStickers = { ...legacyStickerMap };
+      delete nextLegacyStickers[profileId];
+      setLegacyStickerMap(nextLegacyStickers);
+      writeMapStorage('balance-account-stickers', nextLegacyStickers);
+    }
   };
 
   const changeAccountNetwork = (profileId, networkId) => {
@@ -976,6 +1003,7 @@ const MovementsView = ({ onClose, onOpenLimits }) => {
             >
               {accountsData.map((acc) => {
                 const isActive = acc.id === activeProfileId;
+                const isCryptoCard = acc.theme.id.startsWith('crypto-');
                 return (
                   <div
                     key={acc.id}
@@ -994,6 +1022,7 @@ const MovementsView = ({ onClose, onOpenLimits }) => {
                       onMouseLeave={isActive ? handleCardMouseLeave : undefined}
                       style={{
                         background: acc.theme.bg,
+                        ...getCryptoCardPreviewStyle(acc.theme.id),
                         transform: isActive && cardTilt.active
                           ? `rotateX(${cardTilt.rx}deg) rotateY(${cardTilt.ry}deg) scale3d(1.015, 1.015, 1)`
                           : 'none',
@@ -1020,7 +1049,7 @@ const MovementsView = ({ onClose, onOpenLimits }) => {
 
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 3 }}>
                         <span style={{ fontSize: '15px', fontWeight: 500, color: 'rgba(255,255,255,0.92)' }}>
-                          {acc.isShared ? 'Compartida' : 'Estándar'}
+                          {acc.isShared ? 'Compartida' : isCryptoCard ? 'Crypto' : 'Estándar'}
                         </span>
                         <span className="nx-display privacy-sensitive" style={{ fontSize: '20px' }}>
                           {displayMoney(acc.balance)}

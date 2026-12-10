@@ -170,6 +170,7 @@ html, body, #root {
   color: var(--on-dark);
   font-family: inherit;
   font-size: 14px;
+  
   font-weight: 500;
   letter-spacing: 0.1px;
   cursor: pointer;

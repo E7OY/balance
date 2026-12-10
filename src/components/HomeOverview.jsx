@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { getCryptoCardPreviewStyle } from "../utils/cryptoCardPreview";
 import {
   ArrowLeft,
   ArrowLeftRight,
@@ -57,6 +58,30 @@ const HOME_CARD_THEMES = [
     tier: "Diseño Metal",
     desc: "Gris espacial anodizado de corte minimalista, sobrio y perfectamente equilibrado.",
     bg: "linear-gradient(155deg, #686D78 0%, #3E424B 52%, #22242A 100%)",
+  },
+  {
+    id: "crypto-bitcoin",
+    label: "Bitcoin",
+    swatch: "#F7931A",
+    tier: "Edición Crypto",
+    desc: "Una tarjeta especial de Bitcoin con su diseño naranja y el símbolo BTC.",
+    bg: 'url("/btc_card.jpeg") center / cover no-repeat',
+  },
+  {
+    id: "crypto-ethereum",
+    label: "Ethereum",
+    swatch: "#627EEA",
+    tier: "Edición Crypto",
+    desc: "Una tarjeta especial de Ethereum con su acabado azul y el emblema ETH.",
+    bg: 'url("/eth_card.jpeg") center / cover no-repeat',
+  },
+  {
+    id: "crypto-dogecoin",
+    label: "Dogecoin",
+    swatch: "#DCCB9F",
+    tier: "Edición Crypto",
+    desc: "Una tarjeta especial de Dogecoin con su ilustración y tonos dorados.",
+    bg: 'url("/doge_card.jpeg") center / cover no-repeat',
   },
   {
     id: "metal-rose-gold",
@@ -162,6 +187,11 @@ const WALLET_LEATHER_STORAGE_KEY = "balance-leather-wallet-color";
 const WALLET_STYLE_STORAGE_KEY = "balance-home-wallet-style";
 const REVOLUT_INTRO_SESSION_KEY = "balance-revolut-home-intro-seen";
 const homeWidgetsStorageKey = (profileId) => `finance:${profileId}:homeWidgets`;
+
+const LEGACY_CRYPTO_CARD_THEMES = {
+  bitcoin: "crypto-bitcoin",
+  ethereum: "crypto-ethereum",
+};
 
 const getHomeWidgetVisibility = (profileId) => {
   const saved = getFromLocalStorage(homeWidgetsStorageKey(profileId));
@@ -544,27 +574,30 @@ const RevolutVerticalCardCarousel = ({
               }}
               aria-label={t.label}
             >
-              <div className="nx-rev-vcard" style={{ background: t.bg }}>
+              <div
+                className={`nx-rev-vcard ${t.id.startsWith("crypto-") ? "is-crypto" : ""}`}
+                style={{ background: t.bg }}
+              >
                 <div className="nx-rev-vcard-face">
                   {isFrozen && <div className="nx-frost-overlay" />}
 
-                  <span className="nx-rev-vcard-holder">
-                    {holderName}
-                  </span>
+                  {!t.id.startsWith("crypto-") && (
+                    <>
+                      <span className="nx-rev-vcard-holder">{holderName}</span>
 
-                  <div className="nx-rev-vcard-chip" aria-hidden="true">
-                    <span className="nx-rev-vcard-chip-line h1" />
-                    <span className="nx-rev-vcard-chip-line h2" />
-                    <span className="nx-rev-vcard-chip-core" />
-                  </div>
+                      <div className="nx-rev-vcard-chip" aria-hidden="true">
+                        <span className="nx-rev-vcard-chip-line h1" />
+                        <span className="nx-rev-vcard-chip-line h2" />
+                        <span className="nx-rev-vcard-chip-core" />
+                      </div>
 
-                  <span className="nx-rev-vcard-brand">
-                    Wallet
-                  </span>
+                      <span className="nx-rev-vcard-brand">Wallet</span>
 
-                  <div className="nx-rev-vcard-net">
-                    <VerticalCardNetworkMark net={network} />
-                  </div>
+                      <div className="nx-rev-vcard-net">
+                        <VerticalCardNetworkMark net={network} />
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 <div className="nx-rev-vcard-back" aria-hidden="true">
@@ -616,6 +649,7 @@ const RevolutVerticalCardCarousel = ({
         <Sparkles size={12} strokeWidth={2.3} />
         <span>{currentTheme.tier}</span>
       </div>
+
     </div>
   );
 };
@@ -970,6 +1004,14 @@ const HOME_WALLET_CSS = `
   }
   .nx-modern-wallet-card:hover .nx-modern-mini-card {
     transform: translate3d(0, calc(var(--ty) - 6px), 0) rotate(var(--rot));
+  }
+  .nx-crypto-network-mark {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
   }
   .nx-modern-wallet-pocket {
     position: absolute;
@@ -1663,6 +1705,9 @@ const HOME_WALLET_CSS = `
     overflow: hidden;
     transform: translateZ(1px);
   }
+  .nx-rev-vcard.is-crypto .nx-rev-vcard-face::before {
+    display: none;
+  }
   .nx-rev-vcard-back {
     display: flex;
     flex-direction: column;
@@ -1922,7 +1967,6 @@ const HOME_WALLET_CSS = `
   .dark .nx-rev-tier-note {
     color: rgba(255, 255, 255, 0.78);
   }
-
   /* PASARELAS Y BOTONES AUXILIARES EN MODALES (LIGHT Y DARK MODE) */
   .nx-net-pill {
     height: 36px;
@@ -2312,6 +2356,13 @@ const HomeOverview = ({
   const updateAccountTheme = (profileId, themeId) => {
     triggerHaptic();
     saveAccountMeta(profileId, { themeId });
+    try {
+      const legacyStickers = JSON.parse(localStorage.getItem("balance-account-stickers") || "{}") || {};
+      if (legacyStickers[profileId]) {
+        delete legacyStickers[profileId];
+        localStorage.setItem("balance-account-stickers", JSON.stringify(legacyStickers));
+      }
+    } catch {}
   };
 
   const updateAccountNetwork = (profileId, networkId) => {
@@ -2382,6 +2433,10 @@ const HomeOverview = ({
     } catch {}
 
     const themeKeys = Object.keys(CARD_THEME_BGS);
+    let legacyStickers = {};
+    try {
+      legacyStickers = JSON.parse(localStorage.getItem("balance-account-stickers") || "{}") || {};
+    } catch {}
     const list = profiles.length > 0 ? profiles : activeProfile ? [activeProfile] : [];
 
     return list.map((p, idx) => {
@@ -2397,7 +2452,9 @@ const HomeOverview = ({
         if (!Number.isFinite(amt)) return acc;
         return tx.type === "Ingreso" ? acc + amt : tx.type === "Gasto" ? acc - amt : acc;
       }, 0);
-      const themeId = savedThemes[p.id] || themeKeys[idx % themeKeys.length];
+      const themeId = LEGACY_CRYPTO_CARD_THEMES[legacyStickers[p.id]]
+        || savedThemes[p.id]
+        || themeKeys[idx % themeKeys.length];
 
       return {
         ...p,
@@ -2997,7 +3054,9 @@ const HomeOverview = ({
 
               <div className="nx-modern-wallet-stack">
                 {modernStackCards.map((card, idx) => {
-                  const isLightCard = card.bg.includes("#CBD5E1") || card.bg.includes("#E2E8F0");
+                  const isLightCard = card.bg.includes("#CBD5E1")
+                    || card.bg.includes("#E2E8F0")
+                    || card.themeId === "crypto-dogecoin";
                   const isCardFrozen = Boolean(frozenMap[card.id]);
                   const delayMs = (didHaveSplash ? 500 : 60) + idx * 130;
                   return (
@@ -3012,6 +3071,7 @@ const HomeOverview = ({
                       }}
                       style={{
                         background: card.bg,
+                        ...getCryptoCardPreviewStyle(card.themeId),
                         "--ty": card.ty,
                         "--rot": card.rot,
                         "--delay": `${delayMs}ms`,
@@ -3020,7 +3080,13 @@ const HomeOverview = ({
                       aria-label={`Ver tarjeta ${card.name}`}
                     >
                       {isCardFrozen && <div className="nx-frost-overlay" />}
-                      <ModernNetworkMark net={card.net} isLight={isLightCard} />
+                      {card.themeId.startsWith("crypto-") ? (
+                        <span className="nx-crypto-network-mark">
+                          <ModernNetworkMark net={card.net} isLight={isLightCard} />
+                        </span>
+                      ) : (
+                        <ModernNetworkMark net={card.net} isLight={isLightCard} />
+                      )}
                       <span
                         style={{
                           fontSize: "11.5px",
@@ -3092,6 +3158,7 @@ const HomeOverview = ({
                     onClick={() => openPickerAt(card.id)}
                     style={{
                       background: card.bg,
+                      ...getCryptoCardPreviewStyle(card.themeId),
                       "--ty": `${idx * 13}px`,
                       "--card-delay": `${cardDelayMs}ms`,
                       zIndex: idx + 1,
@@ -3102,10 +3169,12 @@ const HomeOverview = ({
                     <span style={{ position: "relative", zIndex: 3, fontSize: "12.5px", fontWeight: 700, letterSpacing: "-0.01em" }}>
                       {card.name}
                     </span>
-                    {card.net === "visa" ? (
-                      <span style={{ position: "relative", zIndex: 3, fontSize: "13.5px", fontWeight: 800, fontStyle: "italic", letterSpacing: "-0.04em" }}>
-                        VISA
+                    {card.themeId.startsWith("crypto-") ? (
+                      <span className="nx-crypto-network-mark">
+                        <ModernNetworkMark net={card.net} isLight={card.themeId === "crypto-dogecoin"} />
                       </span>
+                    ) : card.net === "visa" ? (
+                      <span style={{ position: "relative", zIndex: 3, fontSize: "13.5px", fontWeight: 800, fontStyle: "italic", letterSpacing: "-0.04em" }}>VISA</span>
                     ) : card.net === "none" ? null : (
                       <span style={{ position: "relative", zIndex: 3, display: "inline-flex", alignItems: "center" }}>
                         <i style={{ width: "15px", height: "15px", borderRadius: "50%", background: "#EB001B", display: "inline-block" }} />
@@ -3662,7 +3731,10 @@ const HomeOverview = ({
                   <div key={acc.id} className="nx-picker-slide">
                     <div
                       className="nx-picker-card"
-                      style={{ background: acc.bg }}
+                      style={{
+                        background: acc.bg,
+                        ...getCryptoCardPreviewStyle(acc.themeId),
+                      }}
                     >
                       {isFrozen && <div className="nx-frost-overlay" />}
 
@@ -3677,7 +3749,11 @@ const HomeOverview = ({
                         <span style={{ fontSize: "12px", opacity: 0.85 }}>
                           {isFrozen ? "Tarjeta congelada" : `${acc.txs.length} ${acc.txs.length === 1 ? "movimiento" : "movimientos"}`}
                         </span>
-                        {acc.net === "visa" ? (
+                        {acc.themeId.startsWith("crypto-") ? (
+                          <span className="nx-crypto-network-mark">
+                            <ModernNetworkMark net={acc.net} isLight={acc.themeId === "crypto-dogecoin"} />
+                          </span>
+                        ) : acc.net === "visa" ? (
                           <span style={{ fontSize: "16px", fontWeight: 800, fontStyle: "italic" }}>VISA</span>
                         ) : acc.net === "none" ? null : (
                           <span style={{ display: "inline-flex", alignItems: "center" }}>

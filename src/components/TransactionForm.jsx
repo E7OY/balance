@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { expenseCategories, incomeCategories } from '../utils/categories';
+import { getCryptoCardPreviewStyle } from '../utils/cryptoCardPreview';
 import { getCategoryVisuals } from './TransactionItem';
 import { triggerHaptic } from '../utils/haptics';
 
@@ -33,6 +34,9 @@ const FORM_CARD_THEME_BGS = {
   'midnight-aurora': 'linear-gradient(135deg, #0F172A 0%, #1E3A8A 50%, #0EA5E9 100%)',
   'sunset-amber': 'linear-gradient(135deg, #F97316 0%, #C2410C 52%, #7C2D12 100%)',
   bronze: 'linear-gradient(145deg, #936D62 0%, #63473F 55%, #3E2C27 100%)',
+  'crypto-bitcoin': 'url("/btc_card.jpeg") center / cover no-repeat',
+  'crypto-ethereum': 'url("/eth_card.jpeg") center / cover no-repeat',
+  'crypto-dogecoin': 'url("/doge_card.jpeg") center / cover no-repeat',
 };
 
 const DEFAULT_FALLBACK_KEYS = [
@@ -138,21 +142,31 @@ const MiniWalletArtwork = ({ selectedCard, backCard, isFrozen }) => (
           backCard && backCard.id !== selectedCard?.id
             ? backCard.bg
             : 'linear-gradient(145deg, #3F434C 0%, #23252A 100%)',
+        ...getCryptoCardPreviewStyle(backCard?.themeId),
       }}
     />
 
     <div
       key={selectedCard?.id}
       className="nx-mini-wallet-card front"
-      style={{ background: selectedCard?.bg || FORM_CARD_THEME_BGS.cobalt }}
+      style={{
+        background: selectedCard?.bg || FORM_CARD_THEME_BGS.cobalt,
+        ...getCryptoCardPreviewStyle(selectedCard?.themeId),
+      }}
     >
       {isFrozen && <div className="nx-mini-frost-layer" />}
       <span className="nx-mini-wallet-card-title" style={{ position: 'relative', zIndex: 2 }}>
         {selectedCard?.name || 'Card'}
       </span>
-      <span style={{ position: 'relative', zIndex: 2 }}>
-        <MiniCardNetworkBadge net={selectedCard?.net} small />
-      </span>
+      {selectedCard?.themeId?.startsWith('crypto-') ? (
+        <span className="nx-mini-crypto-network">
+          <MiniCardNetworkBadge net={selectedCard?.net} small />
+        </span>
+      ) : (
+        <span style={{ position: 'relative', zIndex: 2 }}>
+          <MiniCardNetworkBadge net={selectedCard?.net} small />
+        </span>
+      )}
     </div>
 
     <img
@@ -761,6 +775,14 @@ const NX_FORM_CSS = `
       inset 0 1px 0 rgba(255, 255, 255, 0.36);
     animation: nx-mini-card-pop 0.26s cubic-bezier(0.16, 1, 0.3, 1);
   }
+  .nx-mini-crypto-network {
+    position: absolute;
+    right: 7px;
+    bottom: 4px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+  }
   .nx-mini-frost-layer {
     position: absolute;
     inset: 0;
@@ -1181,9 +1203,11 @@ const TransactionForm = ({ transaction, defaultType = 'expense', onClose }) => {
   const accountsWithCards = useMemo(() => {
     let savedThemes = {};
     let savedNets = {};
+    let savedStickers = {};
     try {
       savedThemes = JSON.parse(localStorage.getItem('balance-account-themes') || '{}') || {};
       savedNets = JSON.parse(localStorage.getItem('balance-account-networks') || '{}') || {};
+      savedStickers = JSON.parse(localStorage.getItem('balance-account-stickers') || '{}') || {};
     } catch {}
 
     return profiles.map((p, idx) => {
@@ -1196,13 +1220,18 @@ const TransactionForm = ({ transaction, defaultType = 'expense', onClose }) => {
       }, 0);
 
       const fallbackKey = DEFAULT_FALLBACK_KEYS[idx % DEFAULT_FALLBACK_KEYS.length];
-      const themeKey = savedThemes[p.id] || fallbackKey;
+      const legacyTheme = {
+        bitcoin: 'crypto-bitcoin',
+        ethereum: 'crypto-ethereum',
+      }[savedStickers[p.id]];
+      const themeKey = legacyTheme || savedThemes[p.id] || fallbackKey;
 
       return {
         ...p,
         balance: bal,
         digits: getMaskedDigits(p.id),
         bg: FORM_CARD_THEME_BGS[themeKey] || FORM_CARD_THEME_BGS.cobalt,
+        themeId: themeKey,
         net: savedNets[p.id] || (idx % 2 === 0 ? 'mastercard' : 'visa'),
       };
     });
@@ -1766,7 +1795,13 @@ const TransactionForm = ({ transaction, defaultType = 'expense', onClose }) => {
                             }}
                           >
                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-                              <div className="nx-account-swatch" style={{ background: acc.bg }}>
+                              <div
+                                className="nx-account-swatch"
+                                style={{
+                                  background: acc.bg,
+                                  ...getCryptoCardPreviewStyle(acc.themeId),
+                                }}
+                              >
                                 <MiniCardNetworkBadge net={acc.net} small />
                               </div>
 

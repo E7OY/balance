@@ -1,0 +1,63 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e4]:
+    - main [ref=e5]:
+      - generic [ref=e7]:
+        - generic [ref=e8]:
+          - button "Acciones rápidas" [ref=e9] [cursor=pointer]
+          - generic [ref=e11] [cursor=pointer]:
+            - heading "Wallet" [level=1] [ref=e12]
+            - paragraph [ref=e13]: Diciembre · Mis Tarjetas y Movimientos
+          - button "Nueva cuenta" [ref=e14] [cursor=pointer]
+        - generic [ref=e16]:
+          - button "Ver tarjeta Personal" [ref=e19] [cursor=pointer]:
+            - generic [ref=e20]: Personal
+          - button "Toca para cambiar de tarjeta o mantén pulsado para personalizar la cartera" [ref=e24] [cursor=pointer]:
+            - generic [ref=e25]:
+              - generic [ref=e26]: Disponible · Personal
+              - generic [ref=e27]:
+                - strong [ref=e28]: €0,00
+                - generic [ref=e29]: 0%
+            - button "Ocultar importes" [ref=e30]
+        - generic [ref=e34]:
+          - button "Gastos este mes €0,00 ▲ €0" [ref=e35] [cursor=pointer]:
+            - generic [ref=e36]:
+              - generic [ref=e37]: Gastos este mes
+              - strong [ref=e38]: €0,00
+              - generic [ref=e39]: ▲ €0
+          - button "Ingresos este mes €0,00 ▲ €0" [ref=e42] [cursor=pointer]:
+            - generic [ref=e43]:
+              - generic [ref=e44]: Ingresos este mes
+              - strong [ref=e45]: €0,00
+              - generic [ref=e46]: ▲ €0
+        - generic [ref=e49]:
+          - heading "Movimientos" [level=2] [ref=e50]
+          - paragraph [ref=e52]: Sin movimientos este mes.
+        - generic [ref=e53]:
+          - heading "Resumen" [level=2] [ref=e54]
+          - generic [ref=e55]:
+            - button "Patrimonio total €0 ▲ €0 1 tarjeta vinculada" [ref=e56] [cursor=pointer]:
+              - generic [ref=e57]:
+                - generic [ref=e58]:
+                  - generic [ref=e59]: Patrimonio total
+                  - strong [ref=e60]: €0
+                - generic [ref=e61]: ▲ €0
+              - generic [ref=e62]: 1 tarjeta vinculada
+            - generic [ref=e66]:
+              - generic [ref=e67]: Gastos este mes
+              - strong [ref=e68]: €0
+              - generic [ref=e69]: ▲ €0
+              - group "Cambiar resumen mensual" [ref=e72]:
+                - button "Ver gastos" [ref=e73] [cursor=pointer]
+                - button "Ver ingresos" [ref=e74] [cursor=pointer]
+            - generic [ref=e75]:
+              - generic [ref=e76]:
+                - generic [ref=e77]: Gastos por categoría
+                - button "Topes" [ref=e78] [cursor=pointer]
+              - generic [ref=e79]: Sin gastos este mes.
+    - navigation "Navegación principal" [ref=e80]:
+      - button "Inicio" [ref=e81] [cursor=pointer]
+      - button "Añadir" [ref=e86] [cursor=pointer]
+      - button "Perfil" [ref=e91] [cursor=pointer]
+  - generic [aria-hidden]:
+    - generic: W
+    - generic: Wallet

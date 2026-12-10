@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { getCryptoCardPreviewStyle } from '../utils/cryptoCardPreview';
 import {
   ArrowRight,
   Bell,
@@ -112,6 +113,13 @@ const CardNetworkMark = ({ net = 'mastercard', isLight = false, size = 'sm' }) =
       />
     </span>
   );
+};
+
+const PositionedCardNetworkMark = ({ card, isLight, size, className }) => {
+  const mark = <CardNetworkMark net={card.net} isLight={isLight} size={size} />;
+  return card.themeId?.startsWith('crypto-')
+    ? <span className={className}>{mark}</span>
+    : mark;
 };
 
 /* MINIATURA DE MÓVIL PARA CADA MODO DE APARIENCIA */
@@ -685,6 +693,22 @@ const SETTINGS_REVOLUT_CSS = `
     animation: revProfileCardDrop 0.95s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) backwards;
     will-change: transform, opacity;
   }
+  .rev-wallet-crypto-network {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+  }
+  .rev-hero-crypto-network {
+    position: absolute;
+    right: 13px;
+    bottom: 11px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+  }
   .rev-wallet-pocket {
     position: absolute;
     left: 6px;
@@ -920,19 +944,21 @@ const SharedCardsHero = ({ cards = [] }) => {
       name: idx === 2 && userCard?.name ? userCard.name : preset.name,
       bg: userCard?.bg || preset.bg,
       net: userCard?.net || preset.net,
+      themeId: userCard?.themeId || preset.themeId,
     };
   });
 
   return (
     <div className="rev-sheet-hero" aria-hidden="true">
       {items.map((card) => {
-        const isLight = card.bg.includes('#E2E8F0');
+        const isLight = card.bg.includes('#E2E8F0') || card.themeId === 'crypto-dogecoin';
         return (
           <div
             key={card.id}
             className="rev-hero-card"
             style={{
               background: card.bg,
+              ...getCryptoCardPreviewStyle(card.themeId),
               zIndex: card.z,
               color: isLight ? '#0F172A' : '#FFFFFF',
               '--hx': card.hx,
@@ -942,7 +968,7 @@ const SharedCardsHero = ({ cards = [] }) => {
             }}
           >
             <div className="rev-hero-card-top">
-              <CardNetworkMark net={card.net} isLight={isLight} />
+              <PositionedCardNetworkMark card={card} isLight={isLight} className="rev-hero-crypto-network" />
               <span className="rev-hero-card-title">{card.name}</span>
             </div>
             <span className="rev-hero-card-sub">{card.sub}</span>
@@ -965,8 +991,8 @@ const CloudSyncHero = ({ cards = [], isSynced = false }) => {
     net: 'visa',
   };
 
-  const leftLight = left.bg.includes('#E2E8F0');
-  const rightLight = right.bg.includes('#E2E8F0');
+  const leftLight = left.bg.includes('#E2E8F0') || left.themeId === 'crypto-dogecoin';
+  const rightLight = right.bg.includes('#E2E8F0') || right.themeId === 'crypto-dogecoin';
 
   return (
     <div className="rev-sheet-hero" aria-hidden="true">
@@ -976,6 +1002,7 @@ const CloudSyncHero = ({ cards = [], isSynced = false }) => {
           width: '154px',
           height: '96px',
           background: left.bg,
+          ...getCryptoCardPreviewStyle(left.themeId),
           color: leftLight ? '#0F172A' : '#FFFFFF',
           zIndex: 2,
           '--hx': '-62px',
@@ -985,7 +1012,7 @@ const CloudSyncHero = ({ cards = [], isSynced = false }) => {
         }}
       >
         <div className="rev-hero-card-top">
-          <CardNetworkMark net={left.net} isLight={leftLight} />
+          <PositionedCardNetworkMark card={left} isLight={leftLight} className="rev-hero-crypto-network" />
           <span className="rev-hero-card-title">{left.name}</span>
         </div>
         <span className="rev-hero-card-sub">Este dispositivo</span>
@@ -1002,6 +1029,7 @@ const CloudSyncHero = ({ cards = [], isSynced = false }) => {
           width: '154px',
           height: '96px',
           background: right.bg,
+          ...getCryptoCardPreviewStyle(right.themeId),
           color: rightLight ? '#0F172A' : '#FFFFFF',
           zIndex: 2,
           '--hx': '62px',
@@ -1011,7 +1039,7 @@ const CloudSyncHero = ({ cards = [], isSynced = false }) => {
         }}
       >
         <div className="rev-hero-card-top">
-          <CardNetworkMark net={right.net} isLight={rightLight} />
+          <PositionedCardNetworkMark card={right} isLight={rightLight} className="rev-hero-crypto-network" />
           <span className="rev-hero-card-title">{right.name}</span>
         </div>
         <span className="rev-hero-card-sub">{isSynced ? 'Sincronizada' : 'En la nube'}</span>
@@ -1028,7 +1056,7 @@ const AccountCardHero = ({ name = 'Mi perfil', primaryCard, backCard, accountsCo
     name: 'Personal',
   };
   const secondaryBg = backCard?.bg || 'linear-gradient(145deg, #6B7280 0%, #3F434C 55%, #23252A 100%)';
-  const isLight = main.bg.includes('#E2E8F0');
+  const isLight = main.bg.includes('#E2E8F0') || main.themeId === 'crypto-dogecoin';
 
   return (
     <div className="rev-sheet-hero" aria-hidden="true">
@@ -1053,6 +1081,7 @@ const AccountCardHero = ({ name = 'Mi perfil', primaryCard, backCard, accountsCo
           width: '198px',
           height: '110px',
           background: main.bg,
+          ...getCryptoCardPreviewStyle(main.themeId),
           color: isLight ? '#0F172A' : '#FFFFFF',
           zIndex: 2,
           '--hx': '0px',
@@ -1062,7 +1091,7 @@ const AccountCardHero = ({ name = 'Mi perfil', primaryCard, backCard, accountsCo
         }}
       >
         <div className="rev-hero-card-top">
-          <CardNetworkMark net={main.net} isLight={isLight} />
+          <PositionedCardNetworkMark card={main} isLight={isLight} className="rev-hero-crypto-network" />
           <span className="rev-hero-card-sub">
             {accountsCount} {accountsCount === 1 ? 'cuenta' : 'cuentas'}
           </span>
@@ -1097,7 +1126,7 @@ const ExportStackHero = ({ primaryCard, txCount = 0 }) => {
     bg: 'linear-gradient(145deg, #3A3C44 0%, #1B1C20 55%, #09090B 100%)',
     net: 'mastercard-color',
   };
-  const isLight = main.bg.includes('#E2E8F0');
+  const isLight = main.bg.includes('#E2E8F0') || main.themeId === 'crypto-dogecoin';
 
   return (
     <div className="rev-sheet-hero" aria-hidden="true">
@@ -1107,6 +1136,7 @@ const ExportStackHero = ({ primaryCard, txCount = 0 }) => {
           width: '156px',
           height: '98px',
           background: main.bg,
+          ...getCryptoCardPreviewStyle(main.themeId),
           color: isLight ? '#0F172A' : '#FFFFFF',
           zIndex: 2,
           '--hx': '-48px',
@@ -1116,7 +1146,7 @@ const ExportStackHero = ({ primaryCard, txCount = 0 }) => {
         }}
       >
         <div className="rev-hero-card-top">
-          <CardNetworkMark net={main.net} isLight={isLight} />
+          <PositionedCardNetworkMark card={main} isLight={isLight} className="rev-hero-crypto-network" />
           <span className="rev-hero-card-title">{main.name}</span>
         </div>
         <span className="rev-hero-card-sub">
@@ -1315,6 +1345,9 @@ const ProfileSwitcher = ({
     'midnight-aurora': 'linear-gradient(135deg, #38BDF8 0%, #2563EB 52%, #1E1B4B 100%)',
     'sunset-amber': 'linear-gradient(135deg, #FDBA74 0%, #F97316 52%, #9A3412 100%)',
     bronze: 'linear-gradient(135deg, #D6A89A 0%, #936D62 55%, #4A352F 100%)',
+    'crypto-bitcoin': 'url("/btc_card.jpeg") center / cover no-repeat',
+    'crypto-ethereum': 'url("/eth_card.jpeg") center / cover no-repeat',
+    'crypto-dogecoin': 'url("/doge_card.jpeg") center / cover no-repeat',
   };
 
   const [txVersion, setTxVersion] = useState(0);
@@ -1354,9 +1387,11 @@ const ProfileSwitcher = ({
   const walletCards = (() => {
     let savedThemes = {};
     let savedNets = {};
+    let savedStickers = {};
     try {
       savedThemes = JSON.parse(localStorage.getItem('balance-account-themes') || '{}') || {};
       savedNets = JSON.parse(localStorage.getItem('balance-account-networks') || '{}') || {};
+      savedStickers = JSON.parse(localStorage.getItem('balance-account-stickers') || '{}') || {};
     } catch {}
 
     const orderedProfiles = [
@@ -1389,10 +1424,15 @@ const ProfileSwitcher = ({
 
     return orderedProfiles.map((p, idx) => {
       const origIdx = Math.max(0, profiles.findIndex((item) => item.id === p.id));
-      const themeKey = savedThemes[p.id] || themeKeys[origIdx % themeKeys.length];
+      const legacyTheme = {
+        bitcoin: 'crypto-bitcoin',
+        ethereum: 'crypto-ethereum',
+      }[savedStickers[p.id]];
+      const themeKey = legacyTheme || savedThemes[p.id] || themeKeys[origIdx % themeKeys.length];
       return {
         id: p.id,
         name: p.name,
+        themeId: themeKey,
         bg: WALLET_CARD_BGS[themeKey] || WALLET_CARD_BGS['revolut-standard'],
         net: savedNets[p.id] || 'mastercard',
         ...poses[idx],
@@ -1466,19 +1506,25 @@ const ProfileSwitcher = ({
 
           <div className="rev-wallet-stack" aria-hidden="true">
             {walletCards.map((card, idx) => {
-              const isLightCard = card.bg.includes('#E2E8F0');
+              const isLightCard = card.bg.includes('#E2E8F0') || card.themeId === 'crypto-dogecoin';
               return (
                 <div
                   key={card.id}
                   className="rev-wallet-mini-card"
                   style={{
                     background: card.bg,
+                    ...getCryptoCardPreviewStyle(card.themeId),
                     '--ty': card.ty,
                     '--rot': card.rot,
                     '--delay': `${60 + idx * 140}ms`,
                   }}
                 >
-                  <CardNetworkMark net={card.net} isLight={isLightCard} size="lg" />
+                  <PositionedCardNetworkMark
+                    card={card}
+                    isLight={isLightCard}
+                    size="lg"
+                    className="rev-wallet-crypto-network"
+                  />
 
                   <span
                     style={{
