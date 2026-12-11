@@ -84,18 +84,10 @@ const CRYPTO_CARDS = [
     swatch: '#DEC89E',
     orientation: 'portrait',
   },
-  {
-    id: 'doge-h',
-    src: CAMPAIGN_ASSETS.cardDogeHorizontal,
-    name: 'Virtual · Doge Clásica',
-    detail: 'Edición arena · Formato horizontal',
-    swatch: '#D4BE94',
-    orientation: 'landscape',
-  },
 ];
 
 const TRIP_EXPENSES = [
-  { id: 1, title: 'Forfaits Val d’Isère · 4 días', meta: 'Pagado por Álex · Hoy, 09:14', amount: '- 560,00 €', split: '140 € / pers.' },
+  { id: 1, title: "Forfaits Val d'Isère · 4 días", meta: 'Pagado por Álex · Hoy, 09:14', amount: '- 560,00 €', split: '140 € / pers.' },
   { id: 2, title: 'Refugio La Folie Douce', meta: 'Pagado por Sara · Ayer, 17:40', amount: '- 184,00 €', split: '46 € / pers.' },
   { id: 3, title: 'Bote común escapada', meta: 'Ingreso grupal · 4 miembros', amount: '+ 1.200,00 €', split: 'Sincronizado', positive: true },
 ];
@@ -343,7 +335,10 @@ const WalletLandingPage = ({ onEnterApp }) => {
                       </span>
                       <h3>Alpes · Escapada ’26</h3>
                     </div>
-                    <span className="wlp-lw-badge">+456,00 € disp.</span>
+                    <span className="wlp-lw-balance">
+                      <strong>+456,00 €</strong>
+                      <span>disponible</span>
+                    </span>
                   </div>
 
                   <div className="wlp-lw-list">
@@ -529,6 +524,8 @@ const WalletLandingPage = ({ onEnterApp }) => {
 
 const WLP_CSS = `
   .wlp-root {
+    width: 100%;
+    min-width: 0;
     min-height: 100dvh;
     background: #000000;
     color: #FFFFFF;
@@ -905,11 +902,11 @@ const WLP_CSS = `
     top: 96px;
   }
   .wlp-live-widget {
-    background: #101217;
+    background: linear-gradient(155deg, #111318 0%, #0B0C0F 100%);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 24px;
     padding: 22px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.045);
   }
   .wlp-lw-head {
     display: flex;
@@ -934,14 +931,27 @@ const WLP_CSS = `
     font-weight: 700;
     letter-spacing: -0.02em;
   }
-  .wlp-lw-badge {
-    padding: 5px 11px;
-    border-radius: 999px;
-    background: rgba(16, 185, 129, 0.14);
-    color: #34D399;
-    font-size: 12px;
-    font-weight: 600;
+  .wlp-lw-balance {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    padding-left: 14px;
+    border-left: 1px solid rgba(255, 255, 255, 0.15);
     white-space: nowrap;
+  }
+  .wlp-lw-balance strong {
+    color: #F3F4F6;
+    font-size: 15px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .wlp-lw-balance span {
+    color: rgba(255, 255, 255, 0.46);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
   .wlp-lw-list {
     display: flex;
@@ -977,7 +987,7 @@ const WLP_CSS = `
     font-variant-numeric: tabular-nums;
   }
   .wlp-lw-right strong.is-pos {
-    color: #34D399;
+    color: #D1D5DB;
   }
   .wlp-lw-right span {
     display: block;
@@ -991,7 +1001,7 @@ const WLP_CSS = `
     gap: 16px;
     padding-top: 14px;
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.62);
+    color: rgba(255, 255, 255, 0.56);
   }
   .wlp-lw-perks span {
     display: inline-flex;
