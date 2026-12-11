@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { ArrowLeftRight, LayoutGrid } from 'lucide-react';
 import { useFinance } from './context/FinanceContext';
 import HomeOverview from './components/HomeOverview';
+import WalletLandingPage from './components/WalletLandingPage';
 import TransactionForm from './components/TransactionForm';
 import ProfileSwitcher from './components/ProfileSwitcher';
 import CategoryLimitsForm from './components/CategoryLimitsForm';
@@ -16,6 +17,7 @@ const getStoredProfileName = (profileId) => {
 
 const PIN_STORAGE_KEY = 'balance-pin';
 const PIN_ATTEMPTS_KEY = 'balance-pin-attempts';
+const WALLET_LANDING_SEEN_KEY = 'wallet-landing-seen';
 const PIN_LENGTH = 4;
 const PIN_LOCK_AFTER_MS = 30000;
 const MAX_PIN_ATTEMPTS = 5;
@@ -276,6 +278,10 @@ const App = () => {
   const [profileName, setProfileName] = useState(() => getStoredProfileName(activeProfileId));
   const [pinData, setPinData] = useState(() => readStoredPin());
   const [isLocked, setIsLocked] = useState(() => Boolean(readStoredPin()));
+  const [showWalletLanding, setShowWalletLanding] = useState(() => (
+    localStorage.getItem(WALLET_LANDING_SEEN_KEY) !== 'true'
+    && !new URLSearchParams(window.location.search).has('action')
+  ));
   const [pinFlow, setPinFlow] = useState(null);
   const [switchToast, setSwitchToast] = useState('');
 
@@ -288,6 +294,11 @@ const App = () => {
   const openForm = (type) => {
     setTransactionType(type);
     setIsModalOpen(true);
+  };
+
+  const enterApp = () => {
+    localStorage.setItem(WALLET_LANDING_SEEN_KEY, 'true');
+    setShowWalletLanding(false);
   };
 
   useEffect(() => {
@@ -400,6 +411,8 @@ const App = () => {
 
       {isLocked && pinData ? (
         <PinFlow mode="unlock" pinData={pinData} onUnlocked={() => setIsLocked(false)} />
+      ) : showWalletLanding ? (
+        <WalletLandingPage onEnterApp={enterApp} />
       ) : (
         <>
           <div className="phone">
