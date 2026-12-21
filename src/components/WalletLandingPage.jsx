@@ -13,7 +13,6 @@ import {
 /* Si guardaste alguna imagen con otro nombre en public/campaign/, ajústalo aquí */
 const CAMPAIGN_ASSETS = {
   heroSki: '/campaign/hero-winter-ski.jpg',
-  editorialHandMetal: '/campaign/editorial-wallet-metal.jpg',
   behanceWinterStrip: '/campaign/winter-behance-strip.jpg',
   cardEth: '/campaign/card-eth.jpg',
   cardBtc: '/campaign/card-btc.jpg',
@@ -255,7 +254,7 @@ const WalletLandingPage = ({ onEnterApp }) => {
           </div>
         </section>
 
-        {/* 2. SECCIÓN BLANCA SWISS EDITORIAL — USA TU FOTO REAL editorial-wallet-metal.jpg */}
+        {/* 2. SECCIÓN BLANCA SWISS EDITORIAL */}
         <section className="wlp-white-editorial" id="metal">
           <div className="wlp-container">
             <div className="wlp-white-grid">
@@ -294,16 +293,6 @@ const WalletLandingPage = ({ onEnterApp }) => {
                     <ArrowRight size={15} />
                   </button>
                 </div>
-              </div>
-
-              {/* Tu composición 1:1 blanca se funde directo sobre el fondo #FFFFFF */}
-              <div className="wlp-white-visual" data-wlp-reveal>
-                <img
-                  src={CAMPAIGN_ASSETS.editorialHandMetal}
-                  alt="Mano sosteniendo la tarjeta metálica oscura Wallet Metal"
-                  className="wlp-editorial-hand-img"
-                  loading="lazy"
-                />
               </div>
             </div>
           </div>
@@ -801,9 +790,7 @@ const WLP_CSS = `
   }
   .wlp-white-grid {
     display: grid;
-    grid-template-columns: 0.95fr 1.05fr;
-    align-items: center;
-    gap: clamp(36px, 5vw, 72px);
+    grid-template-columns: 1fr;
   }
   .wlp-eyebrow-dark {
     display: block;
@@ -872,19 +859,6 @@ const WLP_CSS = `
     line-height: 1.45;
     color: #6B7280;
   }
-  .wlp-white-visual {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-  }
-  .wlp-editorial-hand-img {
-    width: 100%;
-    max-width: 600px;
-    height: auto;
-    display: block;
-    border-radius: 20px;
-  }
-
   /* 3. SHOWCASE VERTICAL BEHANCE + WIDGET EN VIVO */
   .wlp-showcase-section {
     padding: 112px 0;
@@ -902,18 +876,17 @@ const WLP_CSS = `
     top: 96px;
   }
   .wlp-live-widget {
-    background: linear-gradient(155deg, #111318 0%, #0B0C0F 100%);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 24px;
-    padding: 22px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+    background: #0B0C0F;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    padding: 20px;
   }
   .wlp-lw-head {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
-    padding-bottom: 16px;
+    padding-bottom: 18px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
   .wlp-lw-tag {
@@ -936,22 +909,19 @@ const WLP_CSS = `
     flex-direction: column;
     align-items: flex-end;
     gap: 2px;
-    padding-left: 14px;
-    border-left: 1px solid rgba(255, 255, 255, 0.15);
+    padding-left: 0;
     white-space: nowrap;
   }
   .wlp-lw-balance strong {
     color: #F3F4F6;
-    font-size: 15px;
-    font-weight: 650;
+    font-size: 18px;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
   }
   .wlp-lw-balance span {
     color: rgba(255, 255, 255, 0.46);
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 11px;
   }
   .wlp-lw-list {
     display: flex;
@@ -962,13 +932,13 @@ const WLP_CSS = `
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 13px 0;
+    padding: 15px 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
   .wlp-lw-left strong {
     display: block;
     font-size: 13.5px;
-    font-weight: 500;
+    font-weight: 600;
   }
   .wlp-lw-left span {
     display: block;
@@ -987,7 +957,7 @@ const WLP_CSS = `
     font-variant-numeric: tabular-nums;
   }
   .wlp-lw-right strong.is-pos {
-    color: #D1D5DB;
+    color: #E5E7EB;
   }
   .wlp-lw-right span {
     display: block;
