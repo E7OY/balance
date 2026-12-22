@@ -6,7 +6,6 @@ import WalletLandingPage from './components/WalletLandingPage';
 import TransactionForm from './components/TransactionForm';
 import ProfileSwitcher from './components/ProfileSwitcher';
 import CategoryLimitsForm from './components/CategoryLimitsForm';
-import NexoLogo from './components/NexoLogo';
 import { triggerHaptic } from './utils/haptics';
 import { getFromLocalStorage, saveToLocalStorage } from './utils/localStorage';
 
@@ -466,7 +465,12 @@ const App = () => {
                   setIsProfileOpen(false);
                 }}
               >
-                <NexoLogo size={19} />
+                <img
+                  src="/apple-touch-icon-favicon.png"
+                  alt=""
+                  className="rev-nav-logo"
+                  draggable={false}
+                />
                 <span>Inicio</span>
               </button>
 

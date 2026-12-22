@@ -2996,8 +2996,14 @@ const HomeOverview = ({
             }}
             style={{ cursor: "pointer" }}
           >
-            <h1 className="nx-wh-title">Wallet</h1>
-            <p className="nx-wh-subtitle">{capitalizedMonth} · Mis Tarjetas y Movimientos</p>
+                <img
+                  src="/apple-touch-icon-favicon.png"
+                  alt=""
+                  width={35}
+                  className=""
+                  draggable={false}
+                />            
+                <p className="nx-wh-subtitle">{capitalizedMonth} · Mis Tarjetas y Movimientos</p>
           </div>
 
           <button type="button" className="nx-wh-circle-btn" onClick={openAddAccountModal} aria-label="Nueva cuenta">
