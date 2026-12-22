@@ -651,6 +651,11 @@ html, body, #root {
   transform: scale(0.94);
 }
 
+.privacy-mode .nx-wallet-home .privacy-sensitive {
+  filter: blur(5px);
+  transition: filter 0.2s ease;
+}
+
 /* Ajuste para que el botón flotante de Cuentas quede despejado sobre el nuevo menú */
 .nx-add-account-float {
   bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;

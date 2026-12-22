@@ -2880,16 +2880,6 @@ const HomeOverview = ({
             </button>
 
             <div className="nx-more-sep" aria-hidden="true" />
-            <button
-              type="button"
-              className="nx-more-item"
-              onClick={() => { triggerHaptic(); setIsMoreMenuOpen(false); onOpenMovements?.(); }}
-            >
-              <span className="nx-more-icon"><BarChart2 size={20} strokeWidth={1.75} /></span>
-              <span>Ver cuentas</span>
-            </button>
-
-            <div className="nx-more-sep" aria-hidden="true" />
 
             <button
               type="button"
